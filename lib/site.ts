@@ -17,6 +17,11 @@ const publicEnv = z
     NEXT_PUBLIC_TIKTOK_URL: process.env.NEXT_PUBLIC_TIKTOK_URL || undefined,
   });
 
+function freeShippingFrom(): number {
+  const n = Number(process.env.FREE_SHIPPING_FROM_COP);
+  return Number.isSafeInteger(n) && n > 0 ? n : 250000;
+}
+
 export const SITE = {
   name: "OUTSPACE",
   url: publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ""),
@@ -27,8 +32,8 @@ export const SITE = {
   whatsapp: publicEnv.NEXT_PUBLIC_WHATSAPP_NUMBER,
   instagram: publicEnv.NEXT_PUBLIC_INSTAGRAM_URL ?? "https://www.instagram.com/",
   tiktok: publicEnv.NEXT_PUBLIC_TIKTOK_URL ?? "https://www.tiktok.com/",
-  /** Umbral de envío gratis en COP (configurable desde el admin en la Fase 6). */
-  freeShippingFromCop: 250000,
+  /** Umbral de envío gratis en COP (FREE_SHIPPING_FROM_COP; en la Fase 6 se edita desde el admin). */
+  freeShippingFromCop: freeShippingFrom(),
 } as const;
 
 /** Enlace a WhatsApp con mensaje prellenado. Sin número configurado, lleva a /contacto. */
