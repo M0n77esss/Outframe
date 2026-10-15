@@ -89,6 +89,13 @@ export function SiteFooter() {
               className="underline underline-offset-2 hover:text-azul-cielo"
             >
               Tratamiento de datos
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href="/terminos-y-condiciones"
+              className="underline underline-offset-2 hover:text-azul-cielo"
+            >
+              Términos
             </Link>
           </p>
           <p>Pagos seguros · PSE · Nequi · Tarjeta</p>

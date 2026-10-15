@@ -120,6 +120,32 @@
     transform: translate3d(0, 100%, 0);
   }
 }
+/* Confirmación del pedido: el logo salta y cae confeti azul (solo transform/opacity). */
+@keyframes salto {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+  40% {
+    transform: translate3d(0, -18%, 0) rotate(-6deg);
+  }
+  60% {
+    transform: translate3d(0, -18%, 0) rotate(4deg);
+  }
+}
+@keyframes confeti {
+  0% {
+    transform: translate3d(0, -20vh, 0) rotate(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--deriva, 0), 70vh, 0) rotate(540deg);
+    opacity: 0;
+  }
+}
 @keyframes flota {
   50% {
     transform: translate3d(0, -3%, 0) rotate(-1.5deg);

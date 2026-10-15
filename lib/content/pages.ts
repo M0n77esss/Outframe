@@ -129,6 +129,40 @@ export const INFO_PAGES = {
       },
     ],
   },
+  "terminos-y-condiciones": {
+    slug: "terminos-y-condiciones",
+    title: "Términos y condiciones",
+    kicker: "Versión 2026-10 · ejemplo",
+    headline: ["Las reglas", "del juego."],
+    description:
+      "Términos y condiciones de compra en Outspace: precios, pagos, envíos, derecho de retracto y garantías.",
+    intro:
+      "Texto de EJEMPLO para la tienda en pruebas. Antes de vender de verdad, un abogado debe revisarlo (Fase 7).",
+    blocks: [
+      {
+        title: "Precios y pagos",
+        body: [
+          "Los precios están en pesos colombianos e incluyen IVA. El total que pagas es el que confirma nuestro servidor al momento de pagar: si un precio o el stock cambia, te avisamos antes de cobrar.",
+          "Pagas a través de pasarelas certificadas (Wompi o Mercado Pago). Nunca vemos ni guardamos los datos de tu tarjeta. Tu pedido se confirma solo cuando la pasarela nos confirma el pago.",
+          "Al crear el pedido apartamos tus productos por 30 minutos. Si el pago no llega en ese tiempo, los liberamos.",
+        ],
+      },
+      {
+        title: "Derecho de retracto (Ley 1480 de 2011)",
+        body: [
+          "Como compraste a distancia, puedes retractarte dentro de los 5 días hábiles siguientes a recibir tu pedido, siempre que el producto esté sin usar y con sus empaques. Te devolvemos el dinero dentro de los 30 días calendario siguientes.",
+          "Los costos de transporte de la devolución corren por tu cuenta. Por higiene, los perfumes abiertos o sin sello no aplican, salvo defecto de fábrica.",
+        ],
+      },
+      {
+        title: "Envíos, cambios y garantía",
+        body: [
+          "Los tiempos de entrega son estimados y empiezan a contar cuando el pago se aprueba.",
+          "Todos los productos son originales. Si alguno no lo fuera, te devolvemos el 100 % de tu dinero. La garantía legal aplica según el Estatuto del Consumidor.",
+        ],
+      },
+    ],
+  },
   "tratamiento-de-datos": {
     slug: "tratamiento-de-datos",
     title: "Tratamiento de datos personales",

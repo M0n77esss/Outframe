@@ -55,6 +55,10 @@ type CartState = {
   applyCoupon: (code: string | null) => void;
   selectSample: (variantId: string | null) => void;
   setDrawer: (open: boolean) => void;
+  /** Tras crear el pedido: el carrito queda vacío (los productos ya están apartados en el pedido). */
+  clearAfterOrder: () => void;
+  /** Pago rechazado o vencido: vuelve a armar el carrito con los productos del pedido. */
+  restore: (cart: CartInput) => void;
   /** Tras iniciar sesión (código, enlace o Google): fusiona el carrito del invitado con el de la cuenta. */
   afterLogin: () => Promise<{ onboarding: boolean }>;
   logout: () => Promise<void>;
@@ -290,6 +294,21 @@ export const useCart = create<CartState>()(
 
         setDrawer(open) {
           set({ drawerOpen: open });
+        },
+
+        clearAfterOrder() {
+          set({ lines: [], couponCode: null, sampleVariantId: null, removed: null, notices: [] });
+          scheduleSync(true);
+        },
+
+        restore(cart) {
+          set({
+            lines: cart.lines,
+            couponCode: cart.couponCode ?? null,
+            sampleVariantId: cart.sampleVariantId ?? null,
+            removed: null,
+          });
+          scheduleSync(true);
         },
 
         async afterLogin() {
