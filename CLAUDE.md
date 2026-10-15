@@ -17,7 +17,8 @@ Referencia viva: `/design-system`.
 - Fase 2 (carrito) — aprobada.
 - Fase 3 (cuentas) — aprobada. Pendiente en el panel de Supabase (lo hace el usuario): activar
   Google, pegar `supabase/plantillas/acceso.html` (código de 6 dígitos) y las Redirect URLs.
-- Fase 4 (checkout y pagos) — hecha, pendiente de aprobación.
+- Fase 4 (checkout y pagos) — aprobada con el simulador. Pendiente: probar el sandbox real de Wompi
+  (llaves de prueba + URL pública del webhook) al desplegar en Vercel (Fase 8).
 - Siguiente: Fase 5 (puntos y Outspace Club).
 
 ## Carrito (Fase 2)
