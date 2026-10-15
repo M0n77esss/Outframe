@@ -313,6 +313,35 @@ export type LogoTexture = keyof typeof LOGO_TEXTURES;
 }
 
 const doc = mupdf.Document.openDocument(fs.readFileSync(PDF), "application/pdf");
+/**
+ * "Spray": figura + nombre en azul, ya desenfocada (efecto grafiti de FRZN). Pre-renderizado para
+ * no usar filter: blur() en vivo, que en móvil es caro de pintar.
+ */
+async function buildSpray(textures) {
+  const svg = fs.readFileSync(path.join(OUT_SVG, "figura-nombre-azul.svg"));
+  // Está desenfocado: a 380 px se ve igual que a 1000 px y pesa pocos KB (es el LCP del hero).
+  const width = 380;
+  const pad = 34;
+  const base = await sharp(svg, { density: 300 }).resize({ width }).png().toBuffer();
+  const file = path.join(OUT_TEXTURE, "spray-azul.webp");
+  const info = await sharp(base)
+    .extend({
+      top: pad,
+      bottom: pad,
+      left: pad,
+      right: pad,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .blur(9)
+    .webp({ quality: 80, alphaQuality: 70 })
+    .toFile(file);
+  console.log(
+    `${path.relative(ROOT, file)}  ${info.width}x${info.height}  ${(info.size / 1024).toFixed(0)} KB`,
+  );
+  textures["spray-azul"] = { width: info.width, height: info.height };
+}
+
 const shapes = await buildShapes(doc);
 const textures = await buildTextures(doc);
+await buildSpray(textures);
 writeData(shapes, textures);

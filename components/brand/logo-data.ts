@@ -23,6 +23,7 @@ export const LOGO_TEXTURES = {
   "figura-blanco-azul": { width: 478, height: 286 },
   "figura-azul": { width: 478, height: 286 },
   "figura-blanco": { width: 478, height: 286 },
+  "spray-azul": { width: 448, height: 286 },
 } as const;
 
 export type LogoTexture = keyof typeof LOGO_TEXTURES;

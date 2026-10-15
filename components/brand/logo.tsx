@@ -71,6 +71,8 @@ type LogoTextureProps = {
   className?: string;
   preload?: boolean;
   sizes?: string;
+  /** Sirve el archivo tal cual (para recursos ya diminutos, como el spray desenfocado). */
+  unoptimized?: boolean;
 };
 
 /** Versión con la textura original del logo (grano y difuminado), para usos editoriales grandes. */
@@ -80,6 +82,7 @@ export function LogoTexture({
   className,
   preload,
   sizes = "(min-width: 768px) 40vw, 80vw",
+  unoptimized,
 }: LogoTextureProps) {
   const { width, height } = LOGO_TEXTURES[name];
   return (
@@ -90,6 +93,7 @@ export function LogoTexture({
       height={height}
       sizes={sizes}
       preload={preload}
+      unoptimized={unoptimized}
       className={cn("h-auto select-none", className)}
       draggable={false}
     />
