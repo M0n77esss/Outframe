@@ -1,0 +1,181 @@
+/**
+ * CONTENIDO DE EJEMPLO de las páginas informativas. Edítalo aquí: textos, plazos y políticas.
+ * ⚠ Los textos sobre garantías, plazos, cambios y datos personales deben revisarlos un abogado
+ * o contador antes de publicar (en la Fase 7 se añaden las páginas legales completas).
+ */
+
+export type InfoBlock = { title: string; body: string[] };
+export type InfoPage = {
+  slug: string;
+  title: string;
+  kicker: string;
+  headline: [string, string];
+  intro: string;
+  blocks: InfoBlock[];
+  description: string;
+};
+
+export const INFO_PAGES = {
+  autenticidad: {
+    slug: "autenticidad",
+    title: "Autenticidad",
+    kicker: "Garantía Outspace",
+    headline: ["100 %", "originales."],
+    description: "Cómo garantizamos que todo lo que vendemos en Outspace es original.",
+    intro:
+      "No vendemos réplicas, ni 'AAA', ni 'inspirados en'. Todo lo que ves en Outspace es original y te lo podemos demostrar.",
+    blocks: [
+      {
+        title: "De dónde viene",
+        body: [
+          "Compramos a distribuidores autorizados y tiendas oficiales dentro y fuera de Colombia. Guardamos la factura de compra de cada lote.",
+        ],
+      },
+      {
+        title: "Cómo lo revisamos",
+        body: [
+          "Antes de publicar un producto lo revisamos uno por uno: etiquetas, códigos de estilo, costuras, materiales, empaques y, en perfumes, lote y código de barras.",
+          "Los perfumes llegan sellados de fábrica. Los sneakers, en su caja original con etiquetas.",
+        ],
+      },
+      {
+        title: "Si no es original, te devolvemos tu dinero",
+        body: [
+          "Si alguna vez recibes un producto que no es original, te devolvemos el 100 % de lo que pagaste, incluido el envío. Escríbenos con tu número de pedido y fotos.",
+        ],
+      },
+    ],
+  },
+  envios: {
+    slug: "envios",
+    title: "Envíos",
+    kicker: "Llegamos a toda Colombia",
+    headline: ["Sale hoy,", "llega rápido."],
+    description: "Tiempos, costos y cobertura de los envíos de Outspace en Colombia.",
+    intro:
+      "Enviamos a cualquier municipio de Colombia con transportadoras nacionales y guía de seguimiento.",
+    blocks: [
+      {
+        title: "Tiempos estimados",
+        body: [
+          "Medellín y área metropolitana: 1 a 2 días hábiles.",
+          "Ciudades principales (Bogotá, Cali, Barranquilla, Cartagena, Bucaramanga, Pereira…): 2 a 4 días hábiles.",
+          "Resto del país: 3 a 7 días hábiles.",
+        ],
+      },
+      {
+        title: "Costo",
+        body: [
+          "El costo se calcula en el checkout según tu ciudad. Envío gratis en compras desde $ 250.000.",
+        ],
+      },
+      {
+        title: "Seguimiento",
+        body: [
+          "Cuando tu pedido sale te enviamos la guía por correo y WhatsApp para que sepas dónde va.",
+        ],
+      },
+    ],
+  },
+  cambios: {
+    slug: "cambios-y-devoluciones",
+    title: "Cambios y devoluciones",
+    kicker: "Sin enredos",
+    headline: ["¿No te", "quedó?"],
+    description: "Cómo pedir un cambio de talla o una devolución en Outspace.",
+    intro:
+      "Si la talla no te quedó o cambiaste de opinión, lo resolvemos. Solo cuida el producto como lo recibiste.",
+    blocks: [
+      {
+        title: "Cambios de talla",
+        body: [
+          "Tienes 15 días calendario desde que recibes para pedir cambio de talla, sujeto a disponibilidad. El producto debe estar sin uso, con etiquetas y en su empaque original.",
+        ],
+      },
+      {
+        title: "Derecho de retracto",
+        body: [
+          "Por ser una compra a distancia, tienes 5 días hábiles desde la entrega para retractarte (Ley 1480 de 2011, Estatuto del Consumidor). Te devolvemos el dinero por el mismo medio de pago.",
+        ],
+      },
+      {
+        title: "Lo que no aplica",
+        body: [
+          "Por higiene, los perfumes abiertos o sin sello no tienen cambio ni devolución, salvo defecto de fábrica.",
+        ],
+      },
+    ],
+  },
+  contacto: {
+    slug: "contacto",
+    title: "Contacto",
+    kicker: "Hablemos",
+    headline: ["Escríbenos,", "te respondemos."],
+    description: "Contacta a Outspace por WhatsApp, Instagram o correo.",
+    intro:
+      "Atendemos de lunes a sábado de 9:00 a. m. a 7:00 p. m. (hora de Colombia). Por WhatsApp respondemos más rápido.",
+    blocks: [
+      {
+        title: "WhatsApp",
+        body: ["Dudas de tallas, pedidos y disponibilidad. Toca el botón y escríbenos."],
+      },
+      {
+        title: "Correo",
+        body: ["hola@outspace.co (correo de ejemplo: cámbialo por el real)."],
+      },
+      {
+        title: "Instagram",
+        body: ["Drops, lookbooks y novedades. Síguenos y escríbenos por mensaje directo."],
+      },
+    ],
+  },
+} satisfies Record<string, InfoPage>;
+
+export type Faq = { q: string; a: string; id?: string };
+
+export const FAQS: { group: string; items: Faq[] }[] = [
+  {
+    group: "Productos",
+    items: [
+      {
+        q: "¿Los productos son originales?",
+        a: "Sí, todos. Compramos a distribuidores autorizados y revisamos cada producto antes de publicarlo. Si alguno no fuera original, te devolvemos el 100 % de tu dinero.",
+      },
+      {
+        q: "¿Cómo sé cuál es mi talla?",
+        a: "Cada producto tiene su guía de tallas. Si dudas, escríbenos por WhatsApp desde el botón '¿Dudas con la talla?' y te ayudamos.",
+      },
+      {
+        q: "¿Los perfumes vienen sellados?",
+        a: "Sí, llegan sellados de fábrica con su caja original.",
+      },
+    ],
+  },
+  {
+    group: "Pagos y envíos",
+    items: [
+      {
+        q: "¿Cómo puedo pagar?",
+        a: "Con tarjeta de crédito o débito, PSE, Nequi y Botón Bancolombia, a través de pasarelas de pago certificadas. Nunca vemos ni guardamos los datos de tu tarjeta.",
+      },
+      {
+        q: "¿Cuánto se demora mi pedido?",
+        a: "Entre 1 y 7 días hábiles según tu ciudad. Te enviamos la guía para que lo sigas.",
+      },
+      {
+        q: "¿Tienen tienda física?",
+        a: "No, somos una tienda 100 % online. Así llegamos a toda Colombia con mejores precios.",
+      },
+    ],
+  },
+  {
+    group: "Tus datos",
+    items: [
+      {
+        id: "datos",
+        q: "¿Qué hacen con mis datos personales?",
+        a: "Los usamos solo para procesar tus pedidos y, si lo autorizas, para enviarte novedades. Puedes consultar, actualizar o eliminar tus datos cuando quieras (Ley 1581 de 2012). La política completa de tratamiento de datos se publica en la Fase 7.",
+      },
+    ],
+  },
+];
