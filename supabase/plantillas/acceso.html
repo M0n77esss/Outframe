@@ -1,0 +1,30 @@
+<!-- OUTSPACE · correo de acceso (Supabase Auth → Email Templates → "Magic Link" y "Confirm signup").
+     Asunto sugerido: Tu código para entrar a OUTSPACE: {{ .Token }}
+     Supabase reemplaza {{ .Token }} (código de 6 dígitos) y {{ .ConfirmationURL }} (enlace mágico). -->
+<!doctype html>
+<html lang="es-CO">
+  <body style="margin:0;background:#eef3f8;font-family:Montserrat,Arial,sans-serif;color:#000">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f8">
+      <tr>
+        <td align="center" style="padding:24px 12px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff">
+            <tr>
+              <td style="background:#000;padding:32px">
+                <img src="{{ .SiteURL }}/brand/correo/figura-nombre-blanco.png" width="140" height="80" alt="OUTSPACE" style="display:block" />
+                <p style="margin:36px 0 8px;font-family:'Space Mono','Courier New',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#209dd7">[ Tu código de acceso ]</p>
+                <p style="margin:0;font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-weight:900;font-size:44px;line-height:1;letter-spacing:.25em;color:#fff">{{ .Token }}</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px">
+                <p style="margin:0 0 20px;font-size:16px;line-height:1.6">Escribe este código en OUTSPACE para entrar. Vence en 1 hora. También puedes tocar el botón desde este mismo dispositivo:</p>
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#209dd7;color:#000;text-decoration:none;font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-weight:900;text-transform:uppercase;font-size:15px;padding:18px 28px">Entrar a OUTSPACE →</a>
+                <p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:#5b6573">Si no pediste este código, ignora este correo: nadie puede entrar sin él. Nunca te pediremos este código por WhatsApp ni por teléfono.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
