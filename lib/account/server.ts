@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   addresses,
@@ -101,6 +101,27 @@ export async function completeOnboarding(
     ]);
     return { firstTime: !existing?.welcomeSentAt };
   });
+}
+
+/**
+ * Pedidos hechos como invitado con el mismo correo pasan a la cuenta (sus puntos también, Fase 5).
+ * Seguro porque el correo de la sesión ya lo verificó Supabase Auth (código o enlace).
+ */
+export async function claimGuestOrders(userId: string, email: string): Promise<number> {
+  if (!email) return 0;
+  const db = await getDb();
+  const claimed = await db
+    .update(orders)
+    .set({ userId, updatedAt: new Date() })
+    .where(
+      and(
+        isNull(orders.userId),
+        sql`lower(${orders.email}) = lower(${email})`,
+        eq(orders.isTest, false),
+      ),
+    )
+    .returning({ id: orders.id });
+  return claimed.length;
 }
 
 export async function markWelcomeSent(userId: string): Promise<void> {

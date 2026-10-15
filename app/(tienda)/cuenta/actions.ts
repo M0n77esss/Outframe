@@ -7,10 +7,12 @@ import WelcomeEmail from "@/emails/welcome";
 import { addressSchema } from "@/lib/account/address-schema";
 import { onboardingSchema, profileSchema } from "@/lib/account/schemas";
 import {
+  claimGuestOrders,
   completeOnboarding,
   createTestOrder,
   deleteAccountData,
   deleteAddress,
+  getOrder,
   markWelcomeSent,
   saveAddress,
   setDefaultAddress,
@@ -20,6 +22,7 @@ import {
 import { requireUser } from "@/lib/auth/guard";
 import { demoAuthEnabled, endSession } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/email/send";
+import { markDelivered, markShipped } from "@/lib/orders/server";
 import { SITE } from "@/lib/site";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
@@ -70,6 +73,7 @@ export async function completeOnboardingAction(input: unknown): Promise<ActionRe
       parsed.data,
       await userAgent(),
     );
+    if (user.email) await claimGuestOrders(user.id, user.email);
     if (firstTime && user.email) {
       const sent = await sendEmail(
         user.email,
@@ -157,6 +161,37 @@ export async function deleteAccountAction(confirmation: string): Promise<ActionR
       if (error) throw new Error("No pudimos borrar tu acceso. Escríbenos y lo hacemos por ti.");
     }
     await endSession();
+    return { ok: true };
+  });
+}
+
+/**
+ * SOLO PRUEBAS (DEMO_AUTH=true): hace lo que hará el equipo desde el admin (Fase 6) para ver el
+ * seguimiento completo y los correos: pagado/preparando → enviado (con guía) → entregado.
+ * Nunca marca un pedido como pagado: eso solo lo hace el webhook verificado.
+ */
+export async function advanceTestOrderAction(number: string): Promise<ActionResult> {
+  return safely(async () => {
+    if (!demoAuthEnabled())
+      return { ok: false, error: "Las herramientas de prueba están desactivadas." };
+    const user = await requireUser();
+    const found = await getOrder(user.id, z.string().max(40).parse(number));
+    if (!found) return { ok: false, error: "Pedido no encontrado." };
+    const { order } = found;
+    const h = await headers();
+    const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+    if (order.status === "pagado" || order.status === "preparando") {
+      await markShipped(
+        order.id,
+        "Servientrega (prueba)",
+        String(2_000_000_000 + Math.floor(Math.random() * 99_999_999)),
+        origin,
+      );
+    } else if (order.status === "enviado") {
+      await markDelivered(order.id, origin);
+    } else {
+      return { ok: false, error: "Ese pedido no se puede avanzar." };
+    }
     return { ok: true };
   });
 }
