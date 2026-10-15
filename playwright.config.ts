@@ -49,5 +49,7 @@ export default defineConfig({
         url: BASE_URL,
         reuseExistingServer: !process.env.CI,
         timeout: 300_000,
+        // Pruebas reproducibles: Postgres embebido (no toca Supabase) y sesión de prueba activa.
+        env: { DATABASE_URL: "", DEMO_AUTH: "true" },
       },
 });
