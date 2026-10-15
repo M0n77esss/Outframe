@@ -12,17 +12,30 @@ Referencia viva: `/design-system`.
 
 ## Estado
 
-- Fase 0 (cimientos, sistema de diseño) — hecha, pendiente de aprobación.
-- Siguiente: Fase 1 (catálogo, home y producto con Supabase + Drizzle).
+- Fase 0 (cimientos, sistema de diseño) — aprobada.
+- Fase 1 (catálogo y vitrina) — hecha, pendiente de aprobación.
+- Siguiente: Fase 2 (carrito).
 
 ## Stack
 
 Next.js 16 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`) · React 19.3 ·
 TypeScript estricto (`noUncheckedIndexedAccess`) · Tailwind CSS v4 (tokens en `app/globals.css`,
 sin tailwind.config) · Radix (`radix-ui`) restilizado · GSAP + ScrollTrigger + SplitText · Motion ·
-Lenis · View Transitions (`<ViewTransition>` de React) · Zod. Próximas fases: Supabase (São Paulo) +
-Drizzle, React Hook Form, Zustand, Resend + React Email, Wompi + Mercado Pago detrás de
-`PaymentProvider`, React Three Fiber solo para el globo. Despliegue en Vercel.
+Lenis · View Transitions (`<ViewTransition>` de React) · Zod · Drizzle ORM + Postgres (Supabase,
+São Paulo) · React Three Fiber (solo el globo del hero, carga diferida). Próximas fases: React Hook
+Form, Zustand, Resend + React Email, Wompi + Mercado Pago detrás de `PaymentProvider`. Vercel.
+
+## Base de datos
+
+- Esquema en `db/schema.ts`, migraciones versionadas en `db/migrations` (la `0001_rls.sql` es a
+  mano: políticas RLS para `anon`/`authenticated`). Cambios: editar el esquema → `npm run db:generate`.
+- `getDb()` (`db/index.ts`): con `DATABASE_URL` usa Supabase (postgres-js, `prepare: false`);
+  **sin `DATABASE_URL` levanta PGlite en memoria** con las mismas migraciones + seed
+  (`db/seed-data.ts`). `instrumentation.ts` lo precalienta al arrancar.
+- El servidor se conecta como propietario (salta RLS): las consultas filtran `status = 'publicado'`.
+- Catálogo cacheado con `"use cache"` + `cacheTag("catalogo")` (`lib/catalog/queries.ts`); filtros,
+  orden, facetas y búsqueda son funciones puras en `lib/catalog/filters.ts` y `search.ts`.
+- Imágenes de prueba: ilustraciones generadas (`npm run seed:images` → `public/productos`).
 
 Next 16 cambia APIs respecto a versiones anteriores: consulta `node_modules/next/dist/docs/`
 antes de usar algo que no conozcas (p. ej. `next/image` usa `preload`, no `priority`).
@@ -39,21 +52,34 @@ npm run test:e2e       # Playwright (compila y arranca producción en :3100)
 npm run check          # lint + typecheck + test
 npm run brand:logos    # regenera public/brand desde referencias/OUTSPACE.pdf
 npm run brand:icons    # regenera favicon, icon.svg y apple-icon
-node scripts/lighthouse.mjs http://localhost:3100/design-system design-system  # Lighthouse móvil
+npm run db:generate    # nueva migración desde db/schema.ts
+npm run db:migrate     # aplica migraciones a DATABASE_URL (lee .env.local)
+npm run db:seed        # carga el catálogo de ejemplo en DATABASE_URL
+npm run seed:images    # regenera las imágenes de prueba de productos
+node scripts/lighthouse.mjs http://localhost:3100/ home   # Lighthouse móvil (con :3100 corriendo)
 ```
 
 Husky ejecuta lint-staged + typecheck antes de cada commit. En Windows, Node está en
-`C:\Program Files\nodejs` (añádelo al PATH de la shell si no aparece).
+`C:\Program Files\nodejs` (añádelo al PATH de la shell si no aparece). En Windows PowerShell 5,
+NO leas archivos con `Get-Content -Raw` para reescribirlos: corrompe las tildes; usa
+`[IO.File]::ReadAllText(ruta, UTF8)`.
 
 ## Estructura
 
 - `app/(tienda)` tienda pública · `app/(cuenta)` cuenta del cliente · `app/admin` panel ·
   `app/api` rutas API/webhooks · `app/design-system` página interna (noindex).
-- `components/ui` primitivas con la marca (Button, Tag, Price, IndexCounter, ColorDots,
-  AddToCartButton) · `components/motion` animaciones · `components/brand` logo ·
-  `components/product` tarjetas de producto.
-- `lib/` utilidades (`money.ts`, `countdown.ts`, `site.ts`, `motion/`) · `db/` esquema y
-  migraciones · `emails/` plantillas · `tests/e2e` Playwright · `*.test.ts(x)` Vitest junto al código.
+- Rutas de la tienda (en español): `/`, `/tienda`, `/hombre`, `/mujer`, `/sneakers`,
+  `/perfumes/arabes`, `/perfumes/disenador`, `/buscar`, `/producto/[slug]`, `/autenticidad`,
+  `/envios`, `/cambios-y-devoluciones`, `/contacto`, `/preguntas-frecuentes`. API: `/api/buscar`.
+- `components/ui` primitivas con la marca (Button, Tag, Price, IndexCounter, ColorDots, icons) ·
+  `components/motion` animaciones · `components/brand` logo · `components/product` tarjeta,
+  galería, compra, pirámide olfativa · `components/catalog` filtros y colecciones ·
+  `components/home` secciones y globo 3D · `components/layout` cabecera, footer, búsqueda.
+- `lib/` utilidades (`money.ts`, `countdown.ts`, `site.ts`, `nav.ts`, `catalog/`, `content/`,
+  `motion/`) · `db/` esquema, migraciones y seed · `emails/` plantillas · `tests/e2e` Playwright ·
+  `*.test.ts(x)` Vitest junto al código.
+- Textos editables de las páginas informativas: `lib/content/pages.ts`.
+- Componentes cliente: no importes `lib/site.ts` (trae Zod al navegador); usa `lib/nav.ts`.
 - `referencias/` logo en PDF e imágenes de referencia (FRZN, STRETKAT, lucir, VOID).
 
 ## Convenciones

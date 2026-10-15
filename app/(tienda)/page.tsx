@@ -1,56 +1,83 @@
-import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
+import type { Metadata } from "next";
+import {
+  BestSellers,
+  BrandTape,
+  DropBlock,
+  HomeHero,
+  Lookbook,
+  NewsletterSection,
+  PerfumesSection,
+  TrustBlock,
+} from "@/components/home/home-sections";
 import { PageTransition } from "@/components/motion/page-transition";
-import { StackedHeadline } from "@/components/motion/stacked-headline";
-import { Button } from "@/components/ui/button";
-import { Tag } from "@/components/ui/tag";
+import { JsonLd } from "@/components/seo/json-ld";
+import { sortProducts } from "@/lib/catalog/filters";
+import { getBrands, getCatalog } from "@/lib/catalog/queries";
+import { SITE } from "@/lib/site";
 
-/** Portada provisional hasta la Fase 1 (home completa). */
-export default function HomePage() {
+export const metadata: Metadata = {
+  title: { absolute: `${SITE.name} · Sneakers, ropa urbana y perfumes originales en Colombia` },
+  description: SITE.description,
+  alternates: { canonical: "/" },
+};
+
+export default async function HomePage() {
+  const [catalog, brands] = await Promise.all([getCatalog(), getBrands()]);
+  const available = catalog.filter((p) => !p.badges.upcoming);
+  const bestSellers = sortProducts(available, "mas-pedido");
+  const drop = catalog
+    .filter((p) => p.badges.upcoming)
+    .sort((a, b) => (a.dropAt ?? "").localeCompare(b.dropAt ?? ""))[0];
+  const arabes = sortProducts(
+    available.filter((p) => p.category.slug === "perfumes-arabes"),
+    "mas-pedido",
+  );
+  const disenador = sortProducts(
+    available.filter((p) => p.category.slug === "perfumes-disenador"),
+    "mas-pedido",
+  );
+  const look = [
+    available.find((p) => p.category.slug === "ropa" && p.featured),
+    available.find((p) => p.category.slug === "sneakers" && p.featured),
+    available.find((p) => p.category.slug === "accesorios"),
+    available.find((p) => p.category.kind === "perfume" && p.gender === "mujer"),
+  ].filter(Boolean) as typeof available;
+
   return (
     <PageTransition>
-      <main
-        id="contenido"
-        className="tema-oscuro relative isolate grid min-h-[100svh] overflow-hidden"
-      >
-        <div className="pagina grid content-between gap-12 py-8 sm:py-12">
-          <header
-            className="flex items-center justify-between gap-4"
-            style={{ viewTransitionName: "cabecera" }}
-          >
-            <Logo variant="figura-nombre" tone="blanco" className="w-28 sm:w-36" />
-            <Tag dot>Próximamente</Tag>
-          </header>
-
-          <StackedHeadline
-            lines={[
-              "Sal de",
-              "tu",
-              <span key="e" className="text-azul-cielo">
-                espacio.
-              </span>,
-            ]}
-            className="font-titular text-[clamp(3rem,14.2vw,15rem)] leading-[0.8] tracking-[-0.035em]"
-          />
-
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <p className="max-w-sm text-base leading-relaxed text-texto-suave">
-              Ropa urbana, sneakers y perfumes 100 % originales, con envíos a toda Colombia. Estamos
-              preparando el despegue.
-            </p>
-            <Button asChild size="lg" arrow>
-              <Link href="/design-system" transitionTypes={["nav-adelante"]}>
-                Ver el sistema de diseño
-              </Link>
-            </Button>
-          </div>
-        </div>
-        <Logo
-          variant="globo"
-          tone="azul"
-          title=""
-          className="pointer-events-none absolute -right-[30%] -bottom-[20%] -z-10 w-[110%] opacity-25 sm:-right-[10%] sm:w-[60%]"
+      <main id="contenido">
+        <JsonLd
+          data={[
+            {
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: SITE.name,
+              url: SITE.url,
+              logo: `${SITE.url}/brand/figura-nombre-negro.svg`,
+              sameAs: [SITE.instagram, SITE.tiktok],
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: SITE.name,
+              url: SITE.url,
+              inLanguage: "es-CO",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${SITE.url}/buscar?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ]}
         />
+        <HomeHero />
+        <BrandTape brands={brands} />
+        <BestSellers products={bestSellers} />
+        <DropBlock product={drop} />
+        <PerfumesSection arabes={arabes} disenador={disenador} />
+        <Lookbook products={look} />
+        <TrustBlock />
+        <NewsletterSection />
       </main>
     </PageTransition>
   );

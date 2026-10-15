@@ -96,6 +96,11 @@
     transform: translate3d(0, 108%, 0);
   }
 }
+@keyframes hoja-sube {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+}
 @keyframes flota {
   50% {
     transform: translate3d(0, -3%, 0) rotate(-1.5deg);

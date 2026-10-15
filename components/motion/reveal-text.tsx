@@ -58,7 +58,8 @@ export function RevealText<T extends ElementType = "h2">({
         if (cancelled) return;
         const ctx = gsap.context(() => {
           SplitText.create(target, {
-            type: by === "lines" ? "lines" : `lines,${by}`,
+            // Con letras también se dividen palabras, para que una palabra nunca se parta en dos líneas.
+            type: by === "lines" ? "lines" : by === "words" ? "lines,words" : "lines,words,chars",
             mask: "lines",
             linesClass: "rt-linea",
             aria: "none",

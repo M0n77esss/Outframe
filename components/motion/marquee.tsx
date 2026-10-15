@@ -34,6 +34,8 @@ export function Marquee({
     <ul
       aria-label={hidden ? undefined : label}
       aria-hidden={hidden || undefined}
+      // La copia del bucle no debe recibir foco (puede contener enlaces).
+      inert={hidden || undefined}
       className={cn(
         "flex min-w-0 flex-wrap items-center justify-center gap-x-[0.6em] gap-y-2 pr-[0.6em]",
         "motion-ok:shrink-0 motion-ok:flex-nowrap",
