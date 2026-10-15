@@ -54,6 +54,8 @@ export type SeedProduct = {
   status?: "borrador" | "publicado";
   colors: SeedColor[];
   sizes: string[];
+  /** Stock fijo para todas las variantes (los productos que usan las pruebas E2E de compra). */
+  stock?: number;
   /** Tallas agotadas o con poco stock, para probar "[ ÚLTIMAS TALLAS ]". */
   lowStock?: Record<string, number>;
   art: { kind: ArtKind; main: string; accent: string; detail?: string };
@@ -265,6 +267,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     colors: [NEGRO, GRIS],
     sizes: TALLAS_ROPA,
     lowStock: { S: 1, XL: 0 },
+    stock: 90,
     art: { kind: "hoodie", main: "#151515", accent: "#2A2F35" },
     looks: ["nike-tech-fleece-jogger", "air-jordan-1-mid-university-blue", "dior-sauvage-edt-100"],
   },
@@ -452,6 +455,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     createdDaysAgo: 16,
     colors: [{ name: "Ámbar", hex: "#B5522B" }],
     sizes: ["100 ml"],
+    stock: 90,
     art: { kind: "perfume-facetado", main: "#B5522B", accent: "#D9A05B" },
     perfume: {
       concentration: "edp",

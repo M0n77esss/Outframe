@@ -11,6 +11,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -303,7 +304,11 @@ export const orderStatusEnum = pgEnum("order_status", [
   "entregado",
   "cancelado",
   "devuelto",
+  "rechazado",
+  "reembolsado",
 ]);
+
+export const paymentProviderEnum = pgEnum("payment_provider", ["wompi", "mercadopago"]);
 
 /**
  * Pedidos. Base de la Fase 4 (checkout). Guarda una FOTO de la dirección y de los productos:
@@ -314,7 +319,7 @@ export const orders = pgTable(
   "orders",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    /** Número visible para el cliente, p. ej. OUT-2026-000123. */
+    /** Número visible para el cliente: OUT-000123 (secuencia order_number_seq). PRUEBA-… en pruebas. */
     number: text("number").notNull().unique(),
     userId: uuid("user_id"),
     email: text("email").notNull(),
@@ -329,10 +334,32 @@ export const orders = pgTable(
     trackingCode: text("tracking_code"),
     /** Pedido de prueba (creado desde las herramientas de desarrollo). */
     isTest: boolean("is_test").notNull().default(false),
+    /* ── Checkout (Fase 4) ── */
+    customerName: text("customer_name"),
+    customerPhone: text("customer_phone"),
+    /** Cédula para la factura electrónica (opcional). */
+    customerDocument: text("customer_document"),
+    shippingZone: text("shipping_zone"),
+    shippingDaysMin: integer("shipping_days_min"),
+    shippingDaysMax: integer("shipping_days_max"),
+    /** Puntos que ganará cuando el pago se confirme (el libro de puntos llega en la Fase 5). */
+    pointsPreview: integer("points_preview").notNull().default(0),
+    paymentProvider: paymentProviderEnum("payment_provider"),
+    /** Id de la transacción/pago en la pasarela (cuando llega el webhook). */
+    paymentId: text("payment_id"),
+    /** Stock apartado hasta esta hora; si el pago no llega, se libera. */
+    reservedUntil: timestamp("reserved_until", { withTimezone: true }),
+    stockReleasedAt: timestamp("stock_released_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** Llave para ver el resultado del pedido sin sesión (compras como invitado). */
+    accessToken: text("access_token"),
+    termsVersion: text("terms_version"),
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
     index("orders_user_idx").on(t.userId, t.createdAt),
+    index("orders_reserved_idx").on(t.status, t.reservedUntil),
     check(
       "orders_totals_valid",
       sql`${t.subtotalCop} >= 0 AND ${t.discountCop} >= 0 AND ${t.shippingCop} >= 0 AND ${t.totalCop} = ${t.subtotalCop} - ${t.discountCop} + ${t.shippingCop}`,
@@ -398,4 +425,58 @@ export const wishlistItems = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.productId] })],
+);
+
+/* ───────────────────────────── CHECKOUT Y PAGOS (Fase 4) ───────────────────────────── */
+
+/**
+ * Tarifas de envío por zona (editables desde el admin en la Fase 6). La zona se elige por el
+ * código DANE del municipio; "resto" es la zona por defecto (municipalities vacío).
+ */
+export const shippingRates = pgTable(
+  "shipping_rates",
+  {
+    zone: text("zone").primaryKey(),
+    label: text("label").notNull(),
+    priceCop: integer("price_cop").notNull(),
+    daysMin: integer("days_min").notNull(),
+    daysMax: integer("days_max").notNull(),
+    /** Códigos DANE de municipio que entran en esta zona. */
+    municipalities: jsonb("municipalities").$type<string[]>().notNull().default([]),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      "shipping_rates_valid",
+      sql`${t.priceCop} >= 0 AND ${t.daysMin} > 0 AND ${t.daysMax} >= ${t.daysMin}`,
+    ),
+  ],
+);
+
+/**
+ * Eventos de las pasarelas (webhooks). (provider, event_key) es único: si el mismo evento llega
+ * dos veces, el segundo no hace nada (idempotencia). Se guarda también lo que se rechazó.
+ */
+export const paymentEvents = pgTable(
+  "payment_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: paymentProviderEnum("provider").notNull(),
+    eventKey: text("event_key").notNull(),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    reference: text("reference"),
+    paymentId: text("payment_id"),
+    status: text("status"),
+    amountCop: integer("amount_cop"),
+    verified: boolean("verified").notNull(),
+    /** Qué se hizo: aplicado, ignorado (repetido o sin cambio), rechazado (firma o monto). */
+    outcome: text("outcome").notNull(),
+    payload: jsonb("payload").notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("payment_events_key_idx").on(t.provider, t.eventKey),
+    index("payment_events_order_idx").on(t.orderId),
+  ],
 );

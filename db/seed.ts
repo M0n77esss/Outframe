@@ -109,7 +109,7 @@ export async function seed(db: Database, now = new Date("2026-10-14T12:00:00-05:
               colorHex: color.hex,
               sku,
               // Las tallas con poco stock solo aplican al primer color.
-              stock: ci === 0 && low !== undefined ? low : seedStock(sku),
+              stock: ci === 0 && low !== undefined ? low : (p.stock ?? seedStock(sku)),
               position: ci * 100 + si,
             };
           }),
