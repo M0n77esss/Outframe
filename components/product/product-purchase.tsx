@@ -8,9 +8,11 @@ import { IconWhatsApp } from "@/components/ui/icons";
 import { compareSizes } from "@/lib/catalog/filters";
 import type { CatalogVariant, CategoryKind } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
+import { WishlistButton } from "@/components/account/wishlist-button";
 import { SizeGuide } from "./size-guide";
 
 type Props = {
+  productId: string;
   name: string;
   kind: CategoryKind;
   variants: CatalogVariant[];
@@ -26,6 +28,7 @@ type Props = {
  * pueden elegir; con 1–2 unidades se avisa "Quedan N". Añadir lleva al carrito con "volar al carrito".
  */
 export function ProductPurchase({
+  productId,
   name,
   kind,
   variants,
@@ -173,14 +176,17 @@ export function ProductPurchase({
         <p role="status" className="min-h-5 font-etiqueta text-acento-texto">
           {notice}
         </p>
-        <a
-          href={waHref}
-          target={whatsappNumber ? "_blank" : undefined}
-          rel="noopener noreferrer"
-          className="flex h-12 items-center justify-center gap-3 border-2 border-linea font-titular text-sm hover:bg-texto hover:text-fondo"
-        >
-          <IconWhatsApp size={20} /> ¿Dudas con la talla?
-        </a>
+        <div className="flex gap-3">
+          <a
+            href={waHref}
+            target={whatsappNumber ? "_blank" : undefined}
+            rel="noopener noreferrer"
+            className="flex h-12 min-w-0 flex-1 items-center justify-center gap-3 border-2 border-linea font-titular text-sm hover:bg-texto hover:text-fondo"
+          >
+            <IconWhatsApp size={20} /> ¿Dudas con la talla?
+          </a>
+          <WishlistButton productId={productId} productName={name} variant="ficha" />
+        </div>
       </div>
     </div>
   );

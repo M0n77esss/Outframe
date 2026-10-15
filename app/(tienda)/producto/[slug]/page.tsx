@@ -222,6 +222,7 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
                     </div>
                   ) : (
                     <ProductPurchase
+                      productId={p.id}
                       name={p.name}
                       kind={p.category.kind}
                       variants={p.variants}

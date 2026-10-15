@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { WishlistButton } from "@/components/account/wishlist-button";
 import { ColorDots } from "@/components/ui/color-dots";
 import { Price } from "@/components/ui/price";
 import { Tag } from "@/components/ui/tag";
@@ -104,6 +105,11 @@ export function ProductTile({
           </div>
         </div>
       </Link>
+      <WishlistButton
+        productId={p.id}
+        productName={p.name}
+        className="absolute top-3 right-3 z-10"
+      />
       <div className="mt-2 flex items-center justify-between gap-3">
         <Price value={p.priceCop} before={p.compareAtCop ?? undefined} className="text-sm" />
         {colors.length > 0 && <ColorDots colors={colors} className="shrink-0" />}

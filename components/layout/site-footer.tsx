@@ -82,7 +82,15 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-blanco/10">
         <div className="pagina flex flex-col gap-2 py-5 font-etiqueta text-texto-suave sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Outspace · Hecho en Colombia</p>
+          <p>
+            © {year} Outspace · Hecho en Colombia ·{" "}
+            <Link
+              href="/tratamiento-de-datos"
+              className="underline underline-offset-2 hover:text-azul-cielo"
+            >
+              Tratamiento de datos
+            </Link>
+          </p>
           <p>Pagos seguros · PSE · Nequi · Tarjeta</p>
         </div>
       </div>

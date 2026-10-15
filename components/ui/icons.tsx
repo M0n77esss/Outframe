@@ -138,3 +138,23 @@ export const IconTikTok = (p: IconProps) => (
     <path d="M14 3c.5 2.8 2.4 4.6 5 5" />
   </Icon>
 );
+export const IconHeart = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
+  <Icon {...p} strokeLinejoin="round">
+    <path
+      d="M12 20s-7.5-4.6-9-9.6C2 6.9 4.4 4 7.4 4c2 0 3.6 1.1 4.6 2.8C13 5.1 14.6 4 16.6 4c3 0 5.4 2.9 4.4 6.4-1.5 5-9 9.6-9 9.6z"
+      fill={filled ? "currentColor" : "none"}
+    />
+  </Icon>
+);
+export const IconUser = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21v-1.5A5.5 5.5 0 0 1 9.5 14h5a5.5 5.5 0 0 1 5.5 5.5V21" />
+  </Icon>
+);
+export const IconMail = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 5h18v14H3z" />
+    <path d="m3 6 9 7 9-7" />
+  </Icon>
+);

@@ -129,6 +129,40 @@ export const INFO_PAGES = {
       },
     ],
   },
+  "tratamiento-de-datos": {
+    slug: "tratamiento-de-datos",
+    title: "Tratamiento de datos personales",
+    kicker: "Habeas data · Ley 1581 de 2012",
+    headline: ["Tus datos,", "tus reglas."],
+    description:
+      "Política de tratamiento de datos personales de Outspace: qué datos pedimos, para qué y cómo ejercer tus derechos.",
+    intro:
+      "Esta es la versión de ejemplo de nuestra política (versión 2026-10). Cuando creas tu cuenta te pedimos aceptarla; la publicidad es una autorización aparte y opcional.",
+    blocks: [
+      {
+        title: "Qué datos pedimos",
+        body: [
+          "Correo, nombre, celular, direcciones de envío y, si quieres, tu cédula (para la factura electrónica), tu cumpleaños (para tu regalo de puntos) y tu talla habitual.",
+          "Nunca vemos ni guardamos los datos de tu tarjeta: los manejan las pasarelas de pago.",
+        ],
+      },
+      {
+        title: "Para qué los usamos",
+        body: [
+          "Para crear tu cuenta, procesar y enviar tus pedidos, hacer la factura, atender cambios y garantías, y manejar tus puntos Outspace.",
+          "Solo si lo autorizas aparte: para enviarte novedades, drops y descuentos por correo o WhatsApp. Puedes retirar ese permiso cuando quieras desde tu cuenta.",
+        ],
+      },
+      {
+        title: "Tus derechos",
+        body: [
+          "Puedes conocer, actualizar, rectificar y descargar tus datos desde tu cuenta, retirar tu autorización y pedir que borremos tu cuenta.",
+          "Al borrar tu cuenta eliminamos tu perfil, direcciones y lista de deseos. Los pedidos se conservan sin vínculo a tu cuenta el tiempo que exige la ley contable.",
+          "También puedes escribirnos a hola@outspace.co (correo de ejemplo: cámbialo por el real) o quejarte ante la Superintendencia de Industria y Comercio.",
+        ],
+      },
+    ],
+  },
 } satisfies Record<string, InfoPage>;
 
 export type Faq = { q: string; a: string; id?: string };
@@ -174,7 +208,7 @@ export const FAQS: { group: string; items: Faq[] }[] = [
       {
         id: "datos",
         q: "¿Qué hacen con mis datos personales?",
-        a: "Los usamos solo para procesar tus pedidos y, si lo autorizas, para enviarte novedades. Puedes consultar, actualizar o eliminar tus datos cuando quieras (Ley 1581 de 2012). La política completa de tratamiento de datos se publica en la Fase 7.",
+        a: "Los usamos solo para procesar tus pedidos y, si lo autorizas, para enviarte novedades. Puedes consultar, actualizar o eliminar tus datos cuando quieras (Ley 1581 de 2012). Consulta la política de tratamiento de datos en /tratamiento-de-datos.",
       },
     ],
   },
