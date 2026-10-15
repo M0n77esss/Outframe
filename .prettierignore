@@ -1,0 +1,14 @@
+.next
+node_modules
+public
+referencias
+assets
+.tmp
+test-results
+playwright-report
+tests/screenshots
+lighthouse
+package-lock.json
+components/brand/logo-data.ts
+PROMPT-WEB-OUTSPACE.md
+AGENTS.md
