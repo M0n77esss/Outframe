@@ -102,3 +102,70 @@ describe("RLS del carrito", () => {
     expect(rows[0]?.n ?? 0).toBe(0);
   });
 });
+
+describe("RLS de las cuentas", () => {
+  beforeAll(async () => {
+    const address = `'{"recipient":"x","phone":"3000000000","department":"x","municipality":"x","neighborhood":"x","addressLine":"x"}'`;
+    for (const [user, n] of [
+      [USER_A, "A"],
+      [USER_B, "B"],
+    ] as const) {
+      await client.exec(`
+        INSERT INTO profiles (user_id, email, full_name) VALUES ('${user}', '${n}@x.co', 'Cliente ${n}');
+        INSERT INTO consents (user_id, kind, granted, version) VALUES ('${user}', 'datos', true, 'v1');
+        INSERT INTO addresses (user_id, label, recipient, phone, department_code, municipality_code, neighborhood, address_line)
+          VALUES ('${user}', 'Casa', 'Cliente ${n}', '3000000000', '11', '11001', 'Chapinero', 'Calle 1 # 2-3');
+        INSERT INTO wishlist_items (user_id, product_id) SELECT '${user}', id FROM products LIMIT 1;
+        WITH o AS (
+          INSERT INTO orders (number, user_id, email, status, subtotal_cop, total_cop, shipping_address)
+          VALUES ('OUT-${n}', '${user}', '${n}@x.co', 'pagado', 100000, 100000, ${address}) RETURNING id
+        )
+        INSERT INTO order_items (order_id, product_slug, product_name, brand_name, variant_label, unit_price_cop, quantity)
+          SELECT id, 'x', 'Producto ${n}', 'Marca', 'M', 100000, 1 FROM o;
+      `);
+    }
+  });
+
+  const TABLES = ["profiles", "consents", "addresses", "wishlist_items", "orders", "order_items"];
+
+  it.each(TABLES)("en %s, A solo ve sus filas, nunca las de B", async (table) => {
+    const total = await client.query<{ n: number }>(`select count(*)::int as n from ${table}`);
+    expect(total.rows[0]?.n).toBeGreaterThanOrEqual(2);
+    const visible = await asUser<{ n: number }>(USER_A, `select count(*)::int as n from ${table}`);
+    expect(visible[0]?.n).toBe(1);
+  });
+
+  it("un visitante anónimo no ve nada de las cuentas", async () => {
+    for (const table of TABLES) {
+      const rows = await asRole<{ n: number }>(
+        "anon",
+        `select count(*)::int as n from ${table}`,
+      ).catch(() => [{ n: 0 }]);
+      expect(rows[0]?.n).toBe(0);
+    }
+  });
+
+  it("A no puede editar ni borrar datos de B, ni crear filas a nombre de B", async () => {
+    const updated = await asUser(
+      USER_A,
+      `update profiles set full_name = 'hack' where user_id = '${USER_B}' returning 1`,
+    );
+    expect(updated).toHaveLength(0);
+    const deleted = await asUser(
+      USER_A,
+      `delete from addresses where user_id = '${USER_B}' returning 1`,
+    );
+    expect(deleted).toHaveLength(0);
+    await expect(
+      asUser(
+        USER_A,
+        `insert into consents (user_id, kind, granted, version) values ('${USER_B}', 'publicidad', true, 'v1')`,
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("los consentimientos y los pedidos no se pueden reescribir desde fuera", async () => {
+    await expect(asUser(USER_A, "update consents set granted = false")).rejects.toThrow();
+    await expect(asUser(USER_A, "update orders set total_cop = 1")).rejects.toThrow();
+  });
+});
