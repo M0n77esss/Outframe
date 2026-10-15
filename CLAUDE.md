@@ -13,8 +13,24 @@ Referencia viva: `/design-system`.
 ## Estado
 
 - Fase 0 (cimientos, sistema de diseño) — aprobada.
-- Fase 1 (catálogo y vitrina) — hecha, pendiente de aprobación.
-- Siguiente: Fase 2 (carrito).
+- Fase 1 (catálogo y vitrina) — aprobada.
+- Fase 2 (carrito) — hecha, pendiente de aprobación.
+- Siguiente: Fase 3.
+
+## Carrito (Fase 2)
+
+- El navegador guarda solo variantes/cantidades/cupón/muestra (Zustand persist `outspace-carrito`,
+  `lib/cart/store.ts`). Cada cambio hace POST `/api/carrito` → `quoteCart` (`lib/cart/server.ts`)
+  lee precio y stock FRESCOS de la BD (sin caché) y `priceCart` (`lib/cart/pricing.ts`, pura y
+  testeada) calcula totales, cupón, envío gratis, muestra y puntos. La UI solo pinta lo que
+  devuelve el servidor.
+- Tablas `coupons`, `carts`, `cart_items` (migraciones 0002 y 0003 con RLS). Cupones de prueba en
+  `SEED_COUPONS` (BIENVENIDA10, SAL20MIL…). El seed usa ids deterministas (`stableId`).
+- Sesión provisional hasta la fase de cuentas: cookie firmada `outspace_sesion` (`lib/auth/session.ts`),
+  solo con `DEMO_AUTH=true` y `SESSION_SECRET`. La fusión invitado→cuenta ocurre solo al entrar
+  (`/api/carrito/fusionar`); al recargar manda el carrito de la cuenta.
+- `[data-cart-ready="true"]` en el botón del carrito indica que no hay cotizaciones pendientes (E2E).
+- Envío gratis desde `FREE_SHIPPING_FROM_COP` (por defecto 250000).
 
 ## Stack
 
