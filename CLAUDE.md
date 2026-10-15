@@ -14,8 +14,9 @@ Referencia viva: `/design-system`.
 
 - Fase 0 (cimientos, sistema de diseño) — aprobada.
 - Fase 1 (catálogo y vitrina) — aprobada.
-- Fase 2 (carrito) — hecha, pendiente de aprobación.
-- Siguiente: Fase 3.
+- Fase 2 (carrito) — aprobada.
+- Fase 3 (cuentas) — hecha, pendiente de aprobación.
+- Siguiente: Fase 4 (checkout y pagos).
 
 ## Carrito (Fase 2)
 
@@ -26,11 +27,33 @@ Referencia viva: `/design-system`.
   devuelve el servidor.
 - Tablas `coupons`, `carts`, `cart_items` (migraciones 0002 y 0003 con RLS). Cupones de prueba en
   `SEED_COUPONS` (BIENVENIDA10, SAL20MIL…). El seed usa ids deterministas (`stableId`).
-- Sesión provisional hasta la fase de cuentas: cookie firmada `outspace_sesion` (`lib/auth/session.ts`),
-  solo con `DEMO_AUTH=true` y `SESSION_SECRET`. La fusión invitado→cuenta ocurre solo al entrar
-  (`/api/carrito/fusionar`); al recargar manda el carrito de la cuenta.
+- El carrito local guarda `owner` (null = invitado, o id de la cuenta): si una página carga ya con
+  sesión y el carrito es de invitado, se JUNTA (`/api/carrito/fusionar`) una sola vez; si ya es de
+  la cuenta, manda el de la cuenta. Los cambios esperan a la carga inicial y las respuestas viejas
+  se descartan (`lib/cart/store.ts`).
 - `[data-cart-ready="true"]` en el botón del carrito indica que no hay cotizaciones pendientes (E2E).
 - Envío gratis desde `FREE_SHIPPING_FROM_COP` (por defecto 250000).
+
+## Cuentas (Fase 3)
+
+- Supabase Auth (`@supabase/ssr`): correo con código de 6 dígitos o enlace mágico, y Google.
+  Acciones en `app/(tienda)/entrar/actions.ts`, vuelta en `app/auth/callback`, y todo termina en
+  `/entrar/listo` (junta el carrito) → `/cuenta/bienvenida` si falta el registro.
+  `proxy.ts` (antes "middleware") renueva la sesión solo si hay cookies `sb-`.
+- `getSessionUser()` (`lib/auth/session.ts`): Supabase (valida con `getClaims`) o cliente de PRUEBA
+  (`DEMO_AUTH=true`, cookie firmada; `POST /api/sesion?usuario=clave` crea uno distinto por clave
+  para E2E en paralelo). Páginas de cuenta: `requireAccount()` (`lib/auth/guard.ts`, llama a
+  `connection()`: datos privados nunca en la precarga).
+- Datos en `lib/account/server.ts` (siempre filtrando por el userId de la sesión) y acciones en
+  `app/(tienda)/cuenta/actions.ts` (Zod de nuevo en el servidor). Tablas: `profiles`, `consents`
+  (solo inserciones: fecha + versión, Ley 1581), `addresses` (códigos DANE), `orders`,
+  `order_items`, `order_events`, `wishlist_items`. RLS en `0005_cuentas_rls.sql` + tests.
+- Departamentos y municipios: `lib/geo/colombia.json` (DIVIPOLA del DANE, datos.gov.co gdxc-w37w).
+- Versiones de los textos legales: `CONSENT_VERSIONS` en `lib/account/schemas.ts`; la política
+  está en `lib/content/pages.ts` → `/tratamiento-de-datos`.
+- Correos: React Email en `emails/`, envío con Resend (`lib/email/send.ts`; sin clave, a consola).
+  El correo del código lo manda Supabase: plantilla en `supabase/plantillas/acceso.html`.
+- Pedidos de prueba: botón en `/cuenta/pedidos` solo con `DEMO_AUTH=true` (prefijo `PRUEBA-`).
 
 ## Stack
 
@@ -79,6 +102,9 @@ npm run seed:images    # regenera las imágenes de prueba de productos
 node scripts/lighthouse.mjs http://localhost:3100/ home   # Lighthouse móvil (con :3100 corriendo)
 ```
 
+En el móvil, un elemento más ancho que la pantalla hace que el navegador aleje el zoom (y el panel
+del carrito queda cortado). Los E2E comparan `scrollWidth` con `page.viewportSize().width`.
+
 Husky ejecuta lint-staged + typecheck antes de cada commit. En Windows, Node está en
 `C:\Program Files\nodejs` (añádelo al PATH de la shell si no aparece). En Windows PowerShell 5,
 NO leas archivos con `Get-Content -Raw` para reescribirlos: corrompe las tildes; usa
@@ -86,15 +112,19 @@ NO leas archivos con `Get-Content -Raw` para reescribirlos: corrompe las tildes;
 
 ## Estructura
 
-- `app/(tienda)` tienda pública · `app/(cuenta)` cuenta del cliente · `app/admin` panel ·
+- `app/(tienda)` tienda pública (incluye `/entrar` y `/cuenta/*`) · `app/auth` vuelta de Supabase ·
+  `app/admin` panel ·
   `app/api` rutas API/webhooks · `app/design-system` página interna (noindex).
 - Rutas de la tienda (en español): `/`, `/tienda`, `/hombre`, `/mujer`, `/sneakers`,
   `/perfumes/arabes`, `/perfumes/disenador`, `/buscar`, `/producto/[slug]`, `/autenticidad`,
-  `/envios`, `/cambios-y-devoluciones`, `/contacto`, `/preguntas-frecuentes`. API: `/api/buscar`.
+  `/envios`, `/cambios-y-devoluciones`, `/contacto`, `/preguntas-frecuentes`, `/tratamiento-de-datos`,
+  `/carrito`, `/checkout`, `/entrar`, `/cuenta` (pedidos, deseos, direcciones, perfil, privacidad).
+  API: `/api/buscar`, `/api/carrito`, `/api/sesion`, `/api/deseos`, `/api/cuenta/datos`.
 - `components/ui` primitivas con la marca (Button, Tag, Price, IndexCounter, ColorDots, icons) ·
   `components/motion` animaciones · `components/brand` logo · `components/product` tarjeta,
   galería, compra, pirámide olfativa · `components/catalog` filtros y colecciones ·
-  `components/home` secciones y globo 3D · `components/layout` cabecera, footer, búsqueda.
+  `components/home` secciones y globo 3D · `components/layout` cabecera, footer, búsqueda ·
+  `components/cart` carrito · `components/account` entrar, formularios y cuenta.
 - `lib/` utilidades (`money.ts`, `countdown.ts`, `site.ts`, `nav.ts`, `catalog/`, `content/`,
   `motion/`) · `db/` esquema, migraciones y seed · `emails/` plantillas · `tests/e2e` Playwright ·
   `*.test.ts(x)` Vitest junto al código.
