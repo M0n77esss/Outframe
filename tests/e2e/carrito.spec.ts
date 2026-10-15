@@ -64,6 +64,8 @@ async function resetGuest(page: Page) {
 
 async function addSize(page: Page, path: string, size?: string) {
   await page.goto(path);
+  // Espera a que el carrito cargue (si se hace clic antes de hidratar, el botón no responde).
+  await page.locator('[data-cart-ready="true"]').waitFor({ state: "attached" });
   if (size)
     await page.getByRole("radio", { name: new RegExp(`^${size}\\b`) }).check({ force: true });
   await page.getByRole("button", { name: "Añadir al carrito" }).click();
@@ -169,15 +171,12 @@ test.describe("carrito de invitado", () => {
     });
     await page.goto("/checkout");
     await expect(page.getByTestId("avisos-checkout")).toContainText("cambió de precio");
-    // Como invitado puede pagar igual; se le ofrece crear la cuenta para guardar los puntos.
-    await expect(page.getByTestId("invitado-checkout")).toContainText("Compras como invitado");
+    // Como invitado puede pagar igual (al final se le ofrece crear la cuenta: ver checkout.spec.ts).
+    await expect(page.getByText(/También puedes comprar como invitado/)).toBeVisible();
     const overflow =
       (await page.evaluate(() => document.documentElement.scrollWidth)) -
       page.viewportSize()!.width;
     expect(overflow, "desborde horizontal en /checkout").toBeLessThanOrEqual(0);
-    await expect(
-      page.getByRole("link", { name: /Crear cuenta y guardar mis puntos/ }),
-    ).toHaveAttribute("href", "/entrar?siguiente=%2Fcheckout");
     await expect(page.getByTestId("total-checkout")).toHaveText(await serverTotal(page));
   });
 
