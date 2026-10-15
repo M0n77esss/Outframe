@@ -169,3 +169,65 @@ export const newsletterSubscribers = pgTable("newsletter_subscribers", {
   consentVersion: text("consent_version").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/* ───────────────────────────── CARRITO Y CUPONES (Fase 2) ───────────────────────────── */
+
+export const couponTypeEnum = pgEnum("coupon_type", ["porcentaje", "valor"]);
+
+/** Cupones de descuento. El valor es % (1–100) o COP enteros según el tipo. */
+export const coupons = pgTable(
+  "coupons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Código en mayúsculas, sin espacios. */
+    code: text("code").notNull().unique(),
+    type: couponTypeEnum("type").notNull(),
+    value: integer("value").notNull(),
+    /** Subtotal mínimo de productos (COP) para aplicarlo. */
+    minSubtotalCop: integer("min_subtotal_cop").notNull().default(0),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    /** Usos máximos en total. Nulo = ilimitado. Los usos se cuentan al pagar (Fase 4). */
+    maxUses: integer("max_uses"),
+    uses: integer("uses").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [
+    check("coupons_value_positive", sql`${t.value} > 0`),
+    check("coupons_percent_max", sql`${t.type} <> 'porcentaje' OR ${t.value} <= 100`),
+  ],
+);
+
+/**
+ * Carrito guardado de un usuario con sesión (los invitados lo guardan en localStorage).
+ * user_id es el id de Supabase Auth (texto). Un carrito por usuario.
+ */
+export const carts = pgTable("carts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id").notNull().unique(),
+  couponCode: text("coupon_code"),
+  sampleVariantId: uuid("sample_variant_id").references(() => productVariants.id, {
+    onDelete: "set null",
+  }),
+  ...timestamps,
+});
+
+export const cartItems = pgTable(
+  "cart_items",
+  {
+    cartId: uuid("cart_id")
+      .notNull()
+      .references(() => carts.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id")
+      .notNull()
+      .references(() => productVariants.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+    savedForLater: boolean("saved_for_later").notNull().default(false),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cartId, t.variantId] }),
+    check("cart_items_quantity_positive", sql`${t.quantity} > 0`),
+  ],
+);

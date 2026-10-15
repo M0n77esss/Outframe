@@ -761,3 +761,26 @@ export function productSku(slug: string, color: string, size: string): string {
     .slice(0, 6);
   return `OUT-${base}-${c}-${s}`;
 }
+
+/** Cupones de ejemplo: dos válidos, uno vencido y uno agotado (para probar los mensajes). */
+export const SEED_COUPONS = [
+  {
+    code: "BIENVENIDA10",
+    type: "porcentaje",
+    value: 10,
+    minSubtotalCop: 100000,
+    maxUses: null,
+    uses: 0,
+  },
+  { code: "SAL20MIL", type: "valor", value: 20000, minSubtotalCop: 150000, maxUses: 500, uses: 0 },
+  {
+    code: "VERANO2025",
+    type: "porcentaje",
+    value: 15,
+    minSubtotalCop: 0,
+    maxUses: null,
+    uses: 0,
+    endsAt: "2025-09-30T23:59:59-05:00",
+  },
+  { code: "AGOTADO", type: "valor", value: 30000, minSubtotalCop: 0, maxUses: 10, uses: 10 },
+] as const;
