@@ -32,6 +32,10 @@ Form, Zustand, Resend + React Email, Wompi + Mercado Pago detrás de `PaymentPro
 - `getDb()` (`db/index.ts`): con `DATABASE_URL` usa Supabase (postgres-js, `prepare: false`);
   **sin `DATABASE_URL` levanta PGlite en memoria** con las mismas migraciones + seed
   (`db/seed-data.ts`). `instrumentation.ts` lo precalienta al arrancar.
+- Supabase conectado: proyecto `bvwaskuyghsxhhhsbxol`, región **ca-central-1** (no São Paulo).
+  `DATABASE_URL` debe ser la del **pooler** (`aws-1-ca-central-1.pooler.supabase.com:6543`); la
+  conexión directa `db.<ref>.supabase.co` es solo IPv6 y no resuelve en esta red. MCP de Supabase
+  configurado en `.mcp.json` (requiere autorizar al abrir sesión).
 - El servidor se conecta como propietario (salta RLS): las consultas filtran `status = 'publicado'`.
 - Catálogo cacheado con `"use cache"` + `cacheTag("catalogo")` (`lib/catalog/queries.ts`); filtros,
   orden, facetas y búsqueda son funciones puras en `lib/catalog/filters.ts` y `search.ts`.
