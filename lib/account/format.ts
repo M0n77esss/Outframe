@@ -21,7 +21,15 @@ export function formatDateTime(value: string | Date): string {
 }
 
 export type OrderStatusKey =
-  "pendiente_pago" | "pagado" | "preparando" | "enviado" | "entregado" | "cancelado" | "devuelto";
+  | "pendiente_pago"
+  | "pagado"
+  | "preparando"
+  | "enviado"
+  | "entregado"
+  | "cancelado"
+  | "devuelto"
+  | "rechazado"
+  | "reembolsado";
 
 export const ORDER_STATUS: Record<OrderStatusKey, { label: string; hint: string }> = {
   pendiente_pago: {
@@ -34,6 +42,8 @@ export const ORDER_STATUS: Record<OrderStatusKey, { label: string; hint: string 
   entregado: { label: "Entregado", hint: "Llegó a tu puerta. ¡Que lo disfrutes!" },
   cancelado: { label: "Cancelado", hint: "Este pedido se canceló." },
   devuelto: { label: "Devuelto", hint: "Recibimos la devolución de este pedido." },
+  rechazado: { label: "Pago rechazado", hint: "El pago no se aprobó. Puedes intentarlo de nuevo." },
+  reembolsado: { label: "Reembolsado", hint: "Te devolvimos el dinero de este pedido." },
 };
 
 /** Pasos de la línea de tiempo del seguimiento (cancelado/devuelto se muestran aparte). */

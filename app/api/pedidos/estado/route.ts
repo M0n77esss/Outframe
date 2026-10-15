@@ -1,0 +1,14 @@
+import { getSessionUser } from "@/lib/auth/session";
+import { getOrderResult } from "@/lib/orders/server";
+
+/**
+ * Estado REAL del pedido (base de datos), para la página de resultado. Solo se ve con la llave del
+ * pedido o desde la cuenta dueña. Lo que diga el navegador al volver de la pasarela no cuenta.
+ */
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const number = url.searchParams.get("pedido") ?? "";
+  const order = await getOrderResult(number, url.searchParams.get("t"), await getSessionUser());
+  if (!order) return Response.json({ error: "Pedido no encontrado." }, { status: 404 });
+  return Response.json({ status: order.status }, { headers: { "Cache-Control": "no-store" } });
+}

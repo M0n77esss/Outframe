@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /** Estado del pedido como etiqueta mono. Entregado en azul; cancelado/devuelto tachado suave. */
 export function OrderStatusTag({ status, dark }: { status: OrderStatusKey; dark?: boolean }) {
   const done = status === "entregado";
-  const off = status === "cancelado" || status === "devuelto";
+  const off = ["cancelado", "devuelto", "rechazado", "reembolsado"].includes(status);
   return (
     <span
       className={cn(

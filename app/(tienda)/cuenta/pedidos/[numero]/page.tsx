@@ -7,7 +7,9 @@ import { AccountSkeleton } from "@/components/account/account-heading";
 import { OrderStatusTag } from "@/components/account/order-status";
 import { Tag } from "@/components/ui/tag";
 import { formatDate, formatDateTime, ORDER_STATUS, ORDER_STEPS } from "@/lib/account/format";
+import { AdvanceOrder } from "@/components/account/advance-order";
 import { getOrder } from "@/lib/account/server";
+import { demoAuthEnabled } from "@/lib/auth/session";
 import { requireAccount } from "@/lib/auth/guard";
 import { formatCOP } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -29,7 +31,7 @@ async function Pedido({ params }: { params: Promise<{ numero: string }> }) {
   const data = await getOrder(user.id, decodeURIComponent(numero));
   if (!data) notFound();
   const { order, items, events } = data;
-  const off = order.status === "cancelado" || order.status === "devuelto";
+  const off = !ORDER_STEPS.includes(order.status);
   const reached = ORDER_STEPS.indexOf(order.status);
   const address = order.shippingAddress;
 
@@ -107,6 +109,14 @@ async function Pedido({ params }: { params: Promise<{ numero: string }> }) {
             })}
           </ol>
         )}
+        {demoAuthEnabled() &&
+          !order.isTest &&
+          ["pagado", "preparando", "enviado"].includes(order.status) && (
+            <AdvanceOrder
+              number={order.number}
+              next={order.status === "enviado" ? "entregado" : "enviado"}
+            />
+          )}
         {order.trackingCode && (
           <div className="flex flex-wrap items-center justify-between gap-3 bg-negro p-5 text-blanco">
             <div>
