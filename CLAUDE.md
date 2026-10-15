@@ -17,7 +17,8 @@ Referencia viva: `/design-system`.
 - Fase 2 (carrito) — aprobada.
 - Fase 3 (cuentas) — aprobada. Pendiente en el panel de Supabase (lo hace el usuario): activar
   Google, pegar `supabase/plantillas/acceso.html` (código de 6 dígitos) y las Redirect URLs.
-- Siguiente: Fase 4 (checkout y pagos).
+- Fase 4 (checkout y pagos) — hecha, pendiente de aprobación.
+- Siguiente: Fase 5 (puntos y Outspace Club).
 
 ## Carrito (Fase 2)
 
@@ -55,6 +56,28 @@ Referencia viva: `/design-system`.
 - Correos: React Email en `emails/`, envío con Resend (`lib/email/send.ts`; sin clave, a consola).
   El correo del código lo manda Supabase: plantilla en `supabase/plantillas/acceso.html`.
 - Pedidos de prueba: botón en `/cuenta/pedidos` solo con `DEMO_AUTH=true` (prefijo `PRUEBA-`).
+
+## Checkout y pagos (Fase 4)
+
+- `/checkout` (`components/checkout/checkout-form.tsx`): 3 pasos plegables y resumen fijo. El navegador
+  no calcula montos: `/api/checkout/cotizar` (carrito + envío) y, al pagar, `createOrder`
+  (`lib/orders/server.ts`) re-cotiza, aparta stock 30 min (`reservedUntil`), crea el pedido
+  `OUT-000123` (secuencia `order_number_seq`) y devuelve el link firmado de la pasarela.
+- Pagos detrás de `PaymentProvider` (`lib/payments/`): `wompi.ts` (Web Checkout + firma de integridad;
+  eventos con checksum SHA-256) y `mercadopago.ts` (Checkout Pro + x-signature). `PAYMENT_PROVIDER`
+  elige; solo llaves de prueba salvo `PAYMENTS_LIVE=true`.
+- REGLA: el pedido cambia de estado SOLO por webhook verificado (`/api/webhooks/wompi|mercadopago` →
+  `applyWebhook`): idempotente por `payment_events(provider, event_key)`, valida monto y moneda.
+  `/checkout/resultado` solo lee el estado de la BD (y pregunta cada 3 s).
+- Estados y transiciones: `lib/orders/status.ts` (puro, testeado). Rechazado/cancelado liberan stock;
+  un pago tardío vuelve a apartarlo. Reservas vencidas: `releaseExpiredReservations` (al crear cada
+  pedido y en `/api/cron/liberar-reservas` con `CRON_SECRET`).
+- Envío por zonas (`shipping_rates`, códigos DANE; `lib/shipping/zones.ts`) e interfaz
+  `ShippingProvider` para transportadoras (`lib/shipping/provider.ts`).
+- `PAYMENTS_SIMULATOR=true` (solo local/E2E, nunca en producción): sin llaves de Wompi, la página de
+  pago es `/checkout/simulador`, que firma eventos como Wompi y los manda al webhook real.
+- Correos del pedido: `emails/order-update.tsx` (recibido, pagado, enviado con guía, entregado).
+- Los pedidos de invitado con el mismo correo pasan a la cuenta al registrarse (`claimGuestOrders`).
 
 ## Stack
 
