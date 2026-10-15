@@ -15,7 +15,8 @@ Referencia viva: `/design-system`.
 - Fase 0 (cimientos, sistema de diseño) — aprobada.
 - Fase 1 (catálogo y vitrina) — aprobada.
 - Fase 2 (carrito) — aprobada.
-- Fase 3 (cuentas) — hecha, pendiente de aprobación.
+- Fase 3 (cuentas) — aprobada. Pendiente en el panel de Supabase (lo hace el usuario): activar
+  Google, pegar `supabase/plantillas/acceso.html` (código de 6 dígitos) y las Redirect URLs.
 - Siguiente: Fase 4 (checkout y pagos).
 
 ## Carrito (Fase 2)
