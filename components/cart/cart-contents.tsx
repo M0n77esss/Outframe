@@ -42,7 +42,12 @@ export function CartContents({
 
   const page = variant === "page";
   return (
-    <div className={cn("grid gap-8", page && "lg:grid-cols-12 lg:items-start")}>
+    <div
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)] gap-8",
+        page && "lg:grid-cols-12 lg:items-start",
+      )}
+    >
       <div className={cn("grid gap-6", page && "lg:col-span-7")}>
         <Notices />
         {error && (
@@ -169,7 +174,7 @@ function CartLine({ line, onNavigate }: { line: PricedLine; onNavigate?: () => v
 
   return (
     <li
-      className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-linea-suave py-5 first:pt-0"
+      className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 border-b border-linea-suave py-5 first:pt-0"
       data-testid="linea-carrito"
     >
       <Link

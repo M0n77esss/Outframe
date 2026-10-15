@@ -16,6 +16,7 @@ export function CheckoutReview() {
   const priced = useCart((s) => s.priced);
   const pending = useCart((s) => s.pending);
   const notices = useCart((s) => s.notices);
+  const user = useCart((s) => s.user);
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
@@ -44,8 +45,8 @@ export function CheckoutReview() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
-      <div className="grid content-start gap-4 lg:col-span-7">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 lg:col-span-7">
         {notices.length > 0 ? (
           <div
             role="alert"
@@ -63,11 +64,11 @@ export function CheckoutReview() {
             </Link>
           </div>
         ) : (
-          <p role="status" className="font-etiqueta text-acento-texto">
+          <p role="status" className="font-etiqueta whitespace-normal text-acento-texto">
             [ Precios y disponibilidad confirmados ]
           </p>
         )}
-        <ul className="grid gap-3" aria-label="Productos del pedido">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-label="Productos del pedido">
           {priced.lines.map((l) => (
             <li
               key={l.variantId}
@@ -126,9 +127,28 @@ export function CheckoutReview() {
         >
           {pending ? "Revisando…" : "Pagar"}
         </button>
-        <p id="pago-proximamente" className="font-etiqueta text-texto-suave">
+        <p id="pago-proximamente" className="font-etiqueta whitespace-normal text-texto-suave">
           [ Envío y pago con PSE, Nequi y tarjeta: próximamente ]
         </p>
+        {!user && (
+          // Comprar como invitado está permitido; la cuenta es opcional y sirve para guardar puntos.
+          <div
+            className="mt-2 grid gap-2 border-t border-linea pt-4 text-sm"
+            data-testid="invitado-checkout"
+          >
+            <p>
+              <strong className="font-titular">Compras como invitado.</strong> Si creas tu cuenta
+              (gratis, sin contraseña), guardas estos {formatNumber(priced.points)} puntos y sigues
+              tu pedido.
+            </p>
+            <Link
+              href="/entrar?siguiente=%2Fcheckout"
+              className="justify-self-start font-titular text-sm underline decoration-2 underline-offset-[0.3em] hover:text-acento-texto"
+            >
+              Crear cuenta y guardar mis puntos →
+            </Link>
+          </div>
+        )}
       </aside>
     </div>
   );

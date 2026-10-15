@@ -146,6 +146,10 @@ test.describe("carrito de invitado", () => {
     await expect(page.getByText(/Descuento \(BIENVENIDA10\)/)).toBeVisible();
     await expectTotalMatchesServer(page);
     await expect(page.getByTestId("total-carrito")).toHaveText(/215\.910/);
+    const overflow =
+      (await page.evaluate(() => document.documentElement.scrollWidth)) -
+      page.viewportSize()!.width;
+    expect(overflow, "desborde horizontal en /carrito").toBeLessThanOrEqual(0);
   });
 
   test("barra de envío gratis y puntos Outspace", async ({ page }) => {
@@ -165,6 +169,15 @@ test.describe("carrito de invitado", () => {
     });
     await page.goto("/checkout");
     await expect(page.getByTestId("avisos-checkout")).toContainText("cambió de precio");
+    // Como invitado puede pagar igual; se le ofrece crear la cuenta para guardar los puntos.
+    await expect(page.getByTestId("invitado-checkout")).toContainText("Compras como invitado");
+    const overflow =
+      (await page.evaluate(() => document.documentElement.scrollWidth)) -
+      page.viewportSize()!.width;
+    expect(overflow, "desborde horizontal en /checkout").toBeLessThanOrEqual(0);
+    await expect(
+      page.getByRole("link", { name: /Crear cuenta y guardar mis puntos/ }),
+    ).toHaveAttribute("href", "/entrar?siguiente=%2Fcheckout");
     await expect(page.getByTestId("total-checkout")).toHaveText(await serverTotal(page));
   });
 
