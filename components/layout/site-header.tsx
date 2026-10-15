@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { AccountButton } from "@/components/cart/account-button";
+import { CartButton } from "@/components/cart/cart-button";
 import { Marquee } from "@/components/motion/marquee";
 import { formatCOP } from "@/lib/money";
 import { NAV_PRIMARY, SITE } from "@/lib/site";
@@ -34,6 +36,8 @@ export function SiteHeader() {
         <NavLinks items={NAV_PRIMARY.filter((i) => i.href !== "/perfumes/disenador")} />
         <div className="ml-auto flex items-center gap-2">
           <SearchButton />
+          <AccountButton />
+          <CartButton />
         </div>
       </div>
     </header>

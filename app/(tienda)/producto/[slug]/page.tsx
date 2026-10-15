@@ -227,6 +227,7 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
                       variants={p.variants}
                       whatsappNumber={SITE.whatsapp ?? null}
                       productUrl={url}
+                      priceCop={p.priceCop}
                     />
                   )}
                 </div>

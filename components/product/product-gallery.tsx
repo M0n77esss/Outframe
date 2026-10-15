@@ -52,6 +52,7 @@ export function ProductGallery({ images, name }: { images: CatalogImage[]; name:
             className="w-full shrink-0 snap-center"
             aria-roledescription="diapositiva"
             aria-label={`${i + 1} de ${images.length}`}
+            data-fly-source={i === 0 ? "" : undefined}
           >
             <ZoomableImage image={img} preload={i === 0} onOpen={() => setZoomOpen(true)} />
           </div>

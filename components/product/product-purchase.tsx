@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { flyToCart } from "@/components/cart/fly-to-cart";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/lib/cart/store";
 import { IconWhatsApp } from "@/components/ui/icons";
 import { compareSizes } from "@/lib/catalog/filters";
 import type { CatalogVariant, CategoryKind } from "@/lib/catalog/types";
@@ -15,13 +17,23 @@ type Props = {
   /** Base del enlace de WhatsApp (calculado en el servidor). Se le añade la talla elegida. */
   whatsappNumber: string | null;
   productUrl: string;
+  /** Precio que ve el cliente (solo para avisar si cambia; el carrito lo cotiza el servidor). */
+  priceCop: number;
 };
 
 /**
  * Elección de color y talla con stock por talla. Las tallas agotadas se ven tachadas y no se
- * pueden elegir; con 1–2 unidades se avisa "Quedan N". El carrito llega en la Fase 2.
+ * pueden elegir; con 1–2 unidades se avisa "Quedan N". Añadir lleva al carrito con "volar al carrito".
  */
-export function ProductPurchase({ name, kind, variants, whatsappNumber, productUrl }: Props) {
+export function ProductPurchase({
+  name,
+  kind,
+  variants,
+  whatsappNumber,
+  productUrl,
+  priceCop,
+}: Props) {
+  const add = useCart((s) => s.add);
   const colors = useMemo(
     () => [...new Map(variants.map((v) => [v.colorName, v.colorHex])).entries()],
     [variants],
@@ -146,13 +158,15 @@ export function ProductPurchase({ name, kind, variants, whatsappNumber, productU
           size="lg"
           arrow={!soldOut}
           disabled={soldOut}
-          onClick={() =>
-            setNotice(
-              chosen
-                ? "Talla guardada. El carrito se activa en la próxima fase; mientras tanto, pídelo por WhatsApp."
-                : "Elige tu talla primero.",
-            )
-          }
+          onClick={() => {
+            if (!chosen) {
+              setNotice("Elige tu talla primero.");
+              return;
+            }
+            setNotice("");
+            void flyToCart(document.querySelector("[data-fly-source]"));
+            add(chosen.id, 1, priceCop);
+          }}
         >
           {soldOut ? "Agotado" : "Añadir al carrito"}
         </Button>
