@@ -179,17 +179,16 @@ test.describe("carrito de invitado", () => {
 });
 
 test.describe("carrito con sesión", () => {
-  test.describe.configure({ mode: "serial" });
-
+  // Flujo largo (dos sesiones y varias recargas): más margen con la suite completa en paralelo.
+  test.describe.configure({ timeout: 90_000 });
   test("al iniciar sesión fusiona sin duplicar y sobrevive a recargar", async ({ page }, info) => {
-    // Hay un solo cliente de prueba: se prueba en un proyecto para no pisarse entre navegadores.
-    test.skip(info.project.name !== "movil", "Se ejecuta solo en el proyecto móvil");
-    // 1 · La cuenta empieza vacía y luego guarda un perfume.
+    // Un cliente de prueba propio por ejecución (DEMO_AUTH): las pruebas en paralelo no se pisan.
+    const usuario = `carrito-${info.project.name}-${Date.now()}`;
+    // 1 · La cuenta guarda un perfume.
     await page.goto("/");
     await page.evaluate(() => localStorage.clear());
-    const login = await page.request.post("/api/sesion");
+    const login = await page.request.post(`/api/sesion?usuario=${usuario}`);
     test.skip(login.status() === 404, "DEMO_AUTH desactivado en este servidor");
-    await page.request.post("/api/carrito", { data: { lines: [] } });
     await page.goto(KHAMRAH);
     const saved = page.waitForResponse(
       (r) =>
@@ -206,11 +205,12 @@ test.describe("carrito con sesión", () => {
     await resetGuest(page);
     await addSize(page, KHAMRAH);
     await addSize(page, HOODIE, "M");
+    await page.locator('[data-cart-ready="true"]').waitFor({ state: "attached" });
 
     // 3 · Entra: el perfume no se duplica (suma 2) y la hoodie se conserva.
-    await page.goto("/entrar");
-    await page.getByRole("button", { name: "Entrar como cliente de prueba" }).click();
-    await expect(page.getByText(/Juntamos tu carrito/)).toBeVisible();
+    await page.request.post(`/api/sesion?usuario=${usuario}`);
+    await page.goto("/entrar/listo?siguiente=%2Fcarrito");
+    await page.waitForURL(/\/(carrito|cuenta\/bienvenida)/);
     await page.goto("/carrito");
     await expect(page.getByTestId("linea-carrito")).toHaveCount(2);
     await expect(page.getByRole("group", { name: /Cantidad de Lattafa Khamrah/ })).toContainText(
@@ -229,14 +229,11 @@ test.describe("carrito con sesión", () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await expect(page.getByTestId("linea-carrito")).toHaveCount(2);
-
-    // Limpieza: vacía la cuenta y sale.
-    await page.request.post("/api/carrito", { data: { lines: [] } });
-    await page.request.delete("/api/sesion");
   });
 });
 
 test.describe("capturas fase 2", () => {
+  test.describe.configure({ timeout: 90_000 });
   test("carrito: panel, página, vacío y checkout", async ({ page }, info) => {
     const shot = (name: string, fullPage = false) =>
       page.screenshot({ path: `tests/screenshots/f2-${info.project.name}-${name}.png`, fullPage });

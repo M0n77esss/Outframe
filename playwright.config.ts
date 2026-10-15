@@ -11,6 +11,8 @@ export default defineConfig({
   testDir: "./tests/e2e",
   outputDir: "./test-results",
   fullyParallel: true,
+  // Un solo servidor con Postgres embebido: más de 4 navegadores a la vez lo saturan.
+  workers: process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never" }]],

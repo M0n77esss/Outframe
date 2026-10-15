@@ -35,9 +35,10 @@ test.describe("/design-system", () => {
   test("no hay scroll horizontal", async ({ page }) => {
     await page.goto("/design-system");
     await scrollThrough(page);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+    // Contra el ancho REAL de la pantalla: en el móvil, si algo se sale, el navegador aleja el zoom
+    // y clientWidth crece con la página (así el desborde no se notaría).
+    const width = page.viewportSize()!.width;
+    const overflow = (await page.evaluate(() => document.documentElement.scrollWidth)) - width;
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
