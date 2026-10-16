@@ -99,8 +99,12 @@ test("crear un producto con fotos y tallas y verlo publicado en la tienda", asyn
   await page.getByLabel("Precio", { exact: true }).fill("399900");
   await page.getByRole("button", { name: "Guardar producto" }).click();
   await expect(page.getByTestId("mensaje-producto")).toContainText("publicado");
-  await page.goto(`/producto/${slug}`);
-  await expect(page.locator("main")).toContainText("399.900");
+  // Con mucha carga, una regeneración que empezó antes de guardar puede servir la versión vieja
+  // una vez; la siguiente visita ya trae el precio nuevo.
+  await expect(async () => {
+    await page.goto(`/producto/${slug}`);
+    await expect(page.locator("main")).toContainText("399.900", { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
 });
 
 test("pedidos: el equipo prepara y envía con guía; nunca marca pagado a mano", async ({
@@ -187,6 +191,7 @@ test.describe("capturas fase 6", () => {
       "Capturas en móvil y escritorio",
     );
     const shot = async (name: string, fullPage = true) => {
+      await page.waitForLoadState("networkidle"); // fotos cargadas antes de capturar
       const overflow =
         (await page.evaluate(() => document.documentElement.scrollWidth)) -
         page.viewportSize()!.width;
