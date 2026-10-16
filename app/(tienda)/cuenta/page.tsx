@@ -7,6 +7,7 @@ import { LogoTexture } from "@/components/brand/logo";
 import { Tag } from "@/components/ui/tag";
 import { formatDate } from "@/lib/account/format";
 import { listAddresses, listOrders, listWishlistIds } from "@/lib/account/server";
+import { isAdmin } from "@/lib/admin/guard";
 import { requireAccount } from "@/lib/auth/guard";
 import { getClubCard } from "@/lib/loyalty/server";
 import { placeLabel } from "@/lib/geo/colombia";
@@ -24,11 +25,12 @@ export default function CuentaPage() {
 
 async function Resumen() {
   const { user } = await requireAccount("/cuenta");
-  const [orders, addresses, wishlist, club] = await Promise.all([
+  const [orders, addresses, wishlist, club, admin] = await Promise.all([
     listOrders(user.id),
     listAddresses(user.id),
     listWishlistIds(user.id),
     getClubCard(user.id, user.name),
+    isAdmin(user),
   ]);
   const last = orders[0];
   const main = addresses.find((a) => a.isDefault);
@@ -44,6 +46,14 @@ async function Resumen() {
           <span className="text-acento-texto">{first}.</span>
         </h1>
         <p className="font-etiqueta text-texto-suave">{user.email}</p>
+        {admin && (
+          <Link
+            href="/admin"
+            className="justify-self-start bg-negro px-4 py-2 font-titular text-xs text-blanco hover:bg-azul-cielo hover:text-negro"
+          >
+            Panel de administración →
+          </Link>
+        )}
       </header>
 
       <div className="grid gap-4 md:grid-cols-6">

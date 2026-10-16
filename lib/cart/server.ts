@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { SITE } from "@/lib/site";
 import { cartOptionsFor } from "@/lib/loyalty/server";
+import { getStoreSettings } from "@/lib/store/settings";
 import { mergeCartLines, normalizeCouponCode, priceCart } from "./pricing";
 import {
   DEFAULT_CART_SETTINGS,
@@ -154,7 +155,11 @@ export async function quoteCart(
       coupon,
       sampleOptions,
       now: new Date(),
-      settings: { ...cartSettings(), tierMultiplier: opts.multiplier ?? 1 },
+      settings: {
+        ...cartSettings(),
+        freeShippingFromCop: (await getStoreSettings()).freeShippingFromCop,
+        tierMultiplier: opts.multiplier ?? 1,
+      },
     },
   );
 }

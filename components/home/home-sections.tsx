@@ -16,7 +16,7 @@ import { Tag } from "@/components/ui/tag";
 import type { Brand, CatalogProduct } from "@/lib/catalog/types";
 import { formatDropDate } from "@/lib/countdown";
 import { formatCOP } from "@/lib/money";
-import { SITE } from "@/lib/site";
+import { getPublicStoreSettings } from "@/lib/store/settings";
 import { cn } from "@/lib/utils";
 import { HeroGlobe } from "./hero-globe";
 import { NewsletterForm } from "./newsletter-form";
@@ -383,7 +383,7 @@ export function Lookbook({ products }: { products: CatalogProduct[] }) {
 
 /* ───────────────────────────── 100 % ORIGINALES ───────────────────────────── */
 
-const PROMESAS = [
+const promesas = (freeFromCop: number) => [
   {
     icon: IconShield,
     title: "100 % originales",
@@ -394,7 +394,7 @@ const PROMESAS = [
   {
     icon: IconTruck,
     title: "Envíos a toda Colombia",
-    text: `Llegamos a cualquier municipio con guía de seguimiento. Envío gratis desde ${formatCOP(SITE.freeShippingFromCop)}.`,
+    text: `Llegamos a cualquier municipio con guía de seguimiento. Envío gratis desde ${formatCOP(freeFromCop)}.`,
     href: "/envios",
     cta: "Tiempos y costos",
   },
@@ -407,7 +407,8 @@ const PROMESAS = [
   },
 ];
 
-export function TrustBlock() {
+export async function TrustBlock() {
+  const { freeShippingFromCop } = await getPublicStoreSettings();
   return (
     <section aria-labelledby="originales" className="pagina py-seccion">
       <div className="grid gap-10 md:grid-cols-12">
@@ -418,7 +419,7 @@ export function TrustBlock() {
           </RevealText>
         </div>
         <ul className="grid gap-3 md:col-span-7">
-          {PROMESAS.map(({ icon: Icon, ...p }, i) => (
+          {promesas(freeShippingFromCop).map(({ icon: Icon, ...p }, i) => (
             <Reveal
               as="li"
               key={p.title}

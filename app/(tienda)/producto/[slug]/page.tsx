@@ -22,6 +22,7 @@ import type { CatalogProduct } from "@/lib/catalog/types";
 import { formatDropDate } from "@/lib/countdown";
 import { formatCOP } from "@/lib/money";
 import { SITE } from "@/lib/site";
+import { getPublicStoreSettings } from "@/lib/store/settings";
 
 export async function generateStaticParams() {
   const catalog = await getCatalog();
@@ -104,7 +105,11 @@ function ProductSkeleton() {
 
 async function ProductContent({ params }: { params: PageProps<"/producto/[slug]">["params"] }) {
   const { slug } = await params;
-  const [p, catalog] = await Promise.all([getProduct(slug), getCatalog()]);
+  const [p, catalog, store] = await Promise.all([
+    getProduct(slug),
+    getCatalog(),
+    getPublicStoreSettings(),
+  ]);
   if (!p) notFound();
 
   const collection = collectionFor(p);
@@ -255,9 +260,9 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
                     <IconTruck className="mt-0.5 shrink-0" />
                     <span>
                       Envío a toda Colombia.{" "}
-                      {p.priceCop >= SITE.freeShippingFromCop
+                      {p.priceCop >= store.freeShippingFromCop
                         ? "Este producto tiene envío gratis."
-                        : `Gratis desde ${formatCOP(SITE.freeShippingFromCop)}.`}{" "}
+                        : `Gratis desde ${formatCOP(store.freeShippingFromCop)}.`}{" "}
                       <Link href="/envios" className="underline underline-offset-2">
                         Tiempos y costos
                       </Link>

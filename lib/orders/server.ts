@@ -32,6 +32,7 @@ import {
   type ShippingRate,
 } from "@/lib/shipping/zones";
 import { SITE } from "@/lib/site";
+import { getStoreSettings } from "@/lib/store/settings";
 import { clampRedemption, earnPoints, maxRedeemablePoints } from "@/lib/loyalty/rules";
 import {
   memberContext,
@@ -42,7 +43,7 @@ import {
   returnRedemption,
 } from "@/lib/loyalty/server";
 import { checkoutSchema, TERMS_VERSION, type CheckoutInput } from "./checkout-schema";
-import { releasesStock, statusAfterPayment } from "./status";
+import { canMoveManually, releasesStock, statusAfterPayment } from "./status";
 
 /** Minutos que se aparta el stock mientras llega el pago. */
 export const RESERVATION_MINUTES = 30;
@@ -103,7 +104,7 @@ export async function quoteCheckout(
         municipalityCode,
         productsCop,
         await loadShippingRates(),
-        SITE.freeShippingFromCop,
+        (await getStoreSettings()).freeShippingFromCop,
       )
     : null;
   // Niveles Órbita y Galaxia: envío gratis siempre.
@@ -558,7 +559,18 @@ export async function applyWebhook(
         .set({ uses: sql`${coupons.uses} + 1` })
         .where(eq(coupons.code, order.couponCode));
     }
-    if (next === "pagado") notify = { orderId: order.id, kind: "pagado" };
+    if (next === "pagado") {
+      // "Lo más pedido": suma las unidades vendidas a cada producto.
+      await tx.execute(sql`
+        update products p set sales_count = p.sales_count + s.qty
+        from (
+          select v.product_id, sum(i.quantity)::int as qty
+          from order_items i join product_variants v on v.id = i.variant_id
+          where i.order_id = ${order.id} and i.unit_price_cop > 0
+          group by v.product_id
+        ) s where p.id = s.product_id`);
+      notify = { orderId: order.id, kind: "pagado" };
+    }
     return "aplicado";
   });
 
@@ -757,4 +769,59 @@ export async function notifyOrder(
       trackingCode: order.trackingCode,
     }),
   );
+}
+
+/* ───────────── Cambio de estado desde el admin ───────────── */
+
+export class OrderTransitionError extends Error {}
+
+/**
+ * Cambios que hace el equipo (admin). NUNCA marca un pedido como pagado: eso solo lo hace el
+ * webhook verificado. Cancelar o devolver libera el stock y anula los puntos del Club.
+ */
+export async function adminChangeStatus(
+  orderId: string,
+  to: OrderStatusKey,
+  origin: string,
+  opts: { carrier?: string; trackingCode?: string; note?: string } = {},
+) {
+  const db = await getDb();
+  const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
+  if (!order) throw new OrderTransitionError("Ese pedido no existe.");
+  if (!canMoveManually(order.status, to)) {
+    throw new OrderTransitionError(`No se puede pasar de "${order.status}" a "${to}".`);
+  }
+  if (to === "enviado") {
+    if (!opts.carrier?.trim() || !opts.trackingCode?.trim()) {
+      throw new OrderTransitionError(
+        "Para marcarlo como enviado, escribe la transportadora y la guía.",
+      );
+    }
+    return markShipped(orderId, opts.carrier.trim(), opts.trackingCode.trim(), origin);
+  }
+  if (to === "entregado") return markDelivered(orderId, origin);
+
+  await db.transaction(async (tx) => {
+    const wasPaid = ["pagado", "preparando", "enviado", "entregado"].includes(order.status);
+    if (to === "cancelado" || to === "devuelto") {
+      await releaseStock(tx, orderId);
+      if (wasPaid) await onOrderReversed(tx, order);
+      else await returnRedemption(tx, order);
+    }
+    await tx
+      .update(orders)
+      .set({ status: to, updatedAt: new Date() })
+      .where(eq(orders.id, orderId));
+    const defaultNote =
+      to === "preparando"
+        ? "Estamos revisando que todo sea original y empacando tu pedido."
+        : to === "cancelado"
+          ? wasPaid
+            ? "Pedido cancelado. El reembolso se hace desde la pasarela de pago."
+            : "Pedido cancelado."
+          : "Recibimos la devolución del pedido.";
+    await tx
+      .insert(orderEvents)
+      .values({ orderId, status: to, note: opts.note?.trim() || defaultNote });
+  });
 }

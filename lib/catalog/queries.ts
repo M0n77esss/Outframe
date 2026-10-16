@@ -1,6 +1,7 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { getDb } from "@/db";
 import {
   brands,
@@ -28,7 +29,11 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
+  return loadCatalog();
+}
 
+/** Catálogo leído directo de la base de datos (sin caché). */
+async function loadCatalog(): Promise<CatalogProduct[]> {
   const db = await getDb();
   const [rows, variants, images, perfumes, looks] = await Promise.all([
     db
@@ -131,7 +136,13 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
 
 export async function getProduct(slug: string): Promise<CatalogProduct | undefined> {
   const catalog = await getCatalog();
-  return catalog.find((p) => p.slug === slug);
+  const cached = catalog.find((p) => p.slug === slug);
+  if (cached) return cached;
+  // Producto recién publicado desde el admin: si la caché aún no lo tiene, se busca directo.
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return undefined;
+  // Esa respuesta no se guarda como página estática (sin la etiqueta del catálogo no se refrescaría).
+  await connection();
+  return (await loadCatalog()).find((p) => p.slug === slug);
 }
 
 export async function getCategories(): Promise<Category[]> {
