@@ -21,7 +21,8 @@ export const DEMO_USER = {
 };
 
 export function demoAuthEnabled(): boolean {
-  return process.env.DEMO_AUTH === "true";
+  // Nunca en producción, aunque alguien deje DEMO_AUTH=true (daría acceso de admin sin contraseña).
+  return process.env.DEMO_AUTH === "true" && process.env.VERCEL_ENV !== "production";
 }
 
 function secret(): string {
