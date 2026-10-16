@@ -169,3 +169,54 @@ describe("RLS de las cuentas", () => {
     await expect(asUser(USER_A, "update orders set total_cop = 1")).rejects.toThrow();
   });
 });
+
+describe("Outspace Club: libro de puntos", () => {
+  beforeAll(async () => {
+    await client.exec(`
+      INSERT INTO loyalty_members (user_id, member_number) VALUES ('${USER_A}', 'OUT-1111-1111'), ('${USER_B}', 'OUT-2222-2222');
+      INSERT INTO loyalty_ledger (user_id, type, points, reason) VALUES
+        ('${USER_A}', 'ganado', 100, 'Bono de registro'),
+        ('${USER_B}', 'ganado', 100, 'Bono de registro');
+    `);
+  });
+
+  it("el libro es inalterable: no se edita ni se borra", async () => {
+    await expect(client.exec("update loyalty_ledger set points = 999999")).rejects.toThrow(
+      /inalterable/,
+    );
+    await expect(client.exec("delete from loyalty_ledger")).rejects.toThrow(/inalterable/);
+  });
+
+  it("solo al borrar una cuenta (permiso explícito en la transacción) se pueden quitar sus filas", async () => {
+    await client.exec(`
+      BEGIN;
+      SELECT set_config('outspace.permitir_borrado', 'si', true);
+      DELETE FROM loyalty_ledger WHERE user_id = '${USER_B}';
+      COMMIT;
+    `);
+    const left = await client.query<{ n: number }>(
+      `select count(*)::int as n from loyalty_ledger where user_id = '${USER_B}'`,
+    );
+    expect(left.rows[0]?.n).toBe(0);
+    await expect(client.exec("delete from loyalty_ledger")).rejects.toThrow(/inalterable/);
+  });
+
+  it("cada socio ve solo sus movimientos y no puede escribir en el libro", async () => {
+    const own = await asUser<{ n: number }>(
+      USER_A,
+      "select count(*)::int as n from loyalty_ledger",
+    );
+    expect(own[0]?.n).toBe(1);
+    const members = await asUser<{ n: number }>(
+      USER_A,
+      "select count(*)::int as n from loyalty_members",
+    );
+    expect(members[0]?.n).toBe(1);
+    await expect(
+      asUser(
+        USER_A,
+        `insert into loyalty_ledger (user_id, type, points, reason) values ('${USER_A}', 'ajuste', 1000000, 'trampa')`,
+      ),
+    ).rejects.toThrow();
+  });
+});

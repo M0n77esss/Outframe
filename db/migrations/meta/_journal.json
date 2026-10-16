@@ -57,6 +57,20 @@
       "when": 1792070412162,
       "tag": "0007_checkout_extra",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792100463330,
+      "tag": "0008_club",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792100466619,
+      "tag": "0009_club_extra",
+      "breakpoints": true
     }
   ]
 }

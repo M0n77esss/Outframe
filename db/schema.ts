@@ -342,8 +342,12 @@ export const orders = pgTable(
     shippingZone: text("shipping_zone"),
     shippingDaysMin: integer("shipping_days_min"),
     shippingDaysMax: integer("shipping_days_max"),
-    /** Puntos que ganará cuando el pago se confirme (el libro de puntos llega en la Fase 5). */
+    /** Puntos que ganará cuando el pago se confirme (se anotan en loyalty_ledger como pendientes). */
     pointsPreview: integer("points_preview").notNull().default(0),
+    /** Puntos usados como descuento (Outspace Club) y su valor en COP. */
+    pointsRedeemed: integer("points_redeemed").notNull().default(0),
+    pointsDiscountCop: integer("points_discount_cop").notNull().default(0),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     paymentProvider: paymentProviderEnum("payment_provider"),
     /** Id de la transacción/pago en la pasarela (cuando llega el webhook). */
     paymentId: text("payment_id"),
@@ -362,7 +366,7 @@ export const orders = pgTable(
     index("orders_reserved_idx").on(t.status, t.reservedUntil),
     check(
       "orders_totals_valid",
-      sql`${t.subtotalCop} >= 0 AND ${t.discountCop} >= 0 AND ${t.shippingCop} >= 0 AND ${t.totalCop} = ${t.subtotalCop} - ${t.discountCop} + ${t.shippingCop}`,
+      sql`${t.subtotalCop} >= 0 AND ${t.discountCop} >= 0 AND ${t.shippingCop} >= 0 AND ${t.pointsDiscountCop} >= 0 AND ${t.totalCop} = ${t.subtotalCop} - ${t.discountCop} - ${t.pointsDiscountCop} + ${t.shippingCop}`,
     ),
   ],
 );
@@ -479,4 +483,80 @@ export const paymentEvents = pgTable(
     uniqueIndex("payment_events_key_idx").on(t.provider, t.eventKey),
     index("payment_events_order_idx").on(t.orderId),
   ],
+);
+
+/* ───────────────────────────── OUTSPACE CLUB (Fase 5) ───────────────────────────── */
+
+/** Reglas del programa (una fila, clave "default"). Las edita el admin (Fase 6). */
+export const loyaltySettings = pgTable("loyalty_settings", {
+  key: text("key").primaryKey(),
+  settings: jsonb("settings").$type<LoyaltySettingsJson>().notNull(),
+  updatedBy: uuid("updated_by"),
+  ...timestamps,
+});
+type LoyaltySettingsJson = import("@/lib/loyalty/rules").LoyaltySettings;
+
+export const tierEnum = pgEnum("loyalty_tier", ["despegue", "orbita", "galaxia"]);
+
+/** Socio del club: número OUT-XXXX-XXXX y nivel actual (se recalcula a diario y al pagar). */
+export const loyaltyMembers = pgTable("loyalty_members", {
+  userId: uuid("user_id").primaryKey(),
+  memberNumber: text("member_number").notNull().unique(),
+  tier: tierEnum("tier").notNull().default("despegue"),
+  /** Compras de los últimos 12 meses (COP) usadas en el último cálculo del nivel. */
+  spentLast12mCop: integer("spent_last_12m_cop").notNull().default(0),
+  /** Último nivel que el cliente vio en su tarjeta (para la animación de subir de nivel). */
+  seenTier: tierEnum("seen_tier").notNull().default("despegue"),
+  ...timestamps,
+});
+
+export const ledgerTypeEnum = pgEnum("loyalty_entry_type", [
+  "pendiente",
+  "ganado",
+  "canjeado",
+  "caducado",
+  "anulado",
+  "ajuste",
+]);
+
+/**
+ * Libro contable de puntos. INALTERABLE: solo se insertan filas (un trigger bloquea UPDATE y
+ * DELETE; ver 0009). El saldo se calcula desde aquí (lib/loyalty/rules.ts → computeBalance).
+ */
+export const loyaltyLedger = pgTable(
+  "loyalty_ledger",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull(),
+    type: ledgerTypeEnum("type").notNull(),
+    /** Con signo: + suma, − resta. */
+    points: integer("points").notNull(),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    /** Entrada relacionada (el pendiente que se libera o se anula, el lote que caduca…). */
+    relatedId: uuid("related_id"),
+    reason: text("reason").notNull(),
+    /** Lotes positivos: cuándo caducan. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    /** Ajustes manuales: quién lo hizo. */
+    createdBy: uuid("created_by"),
+    /** Evita duplicados (p. ej. "pendiente:<pedido>", "bono:registro"). */
+    dedupeKey: text("dedupe_key"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("loyalty_ledger_user_idx").on(t.userId, t.createdAt),
+    uniqueIndex("loyalty_ledger_dedupe_idx").on(t.userId, t.dedupeKey),
+    check("loyalty_ledger_points_nonzero", sql`${t.points} <> 0`),
+  ],
+);
+
+/** Avisos ya enviados (p. ej. "caducan en 30 días" por lote), para no repetirlos. */
+export const loyaltyNotices = pgTable(
+  "loyalty_notices",
+  {
+    userId: uuid("user_id").notNull(),
+    key: text("key").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.key] })],
 );
