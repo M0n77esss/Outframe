@@ -596,3 +596,17 @@ export const adminAudit = pgTable(
   },
   (t) => [index("admin_audit_entity_idx").on(t.entity, t.entityId, t.createdAt)],
 );
+
+/**
+ * Límite de intentos por ventana fija (login, cupones, webhooks…). La clave lleva el motivo y un
+ * hash del IP o del correo, nunca el dato en claro. Solo la usa el servidor (RLS sin políticas).
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").primaryKey(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [index("rate_limits_window_idx").on(t.windowStart)],
+);

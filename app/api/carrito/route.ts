@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/session";
+import { guardCoupon, recordCouponMiss } from "@/lib/security/coupon-guard";
 import { cartOptionsFor } from "@/lib/loyalty/server";
 import { cartInputSchema, getAccountCart, quoteCart, saveAccountCart } from "@/lib/cart/server";
 
@@ -19,7 +20,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "Carrito inválido." }, { status: 400 });
   }
   const user = await getSessionUser();
-  const priced = await quoteCart(parsed.data, await cartOptionsFor(user?.id));
+  const { cart, blockedMessage, ip } = await guardCoupon(request.headers, parsed.data);
+  const priced = await quoteCart(cart, await cartOptionsFor(user?.id));
+  await recordCouponMiss(ip, cart.couponCode, priced.couponError);
+  if (blockedMessage) priced.couponError = blockedMessage;
   if (user) await saveAccountCart(user.id, priced.normalized);
   return Response.json(priced, { headers: { "Cache-Control": "no-store" } });
 }

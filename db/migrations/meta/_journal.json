@@ -85,6 +85,20 @@
       "when": 1792129411314,
       "tag": "0011_admin_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792164108382,
+      "tag": "0012_limites",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792164110621,
+      "tag": "0013_limites_rls",
+      "breakpoints": true
     }
   ]
 }

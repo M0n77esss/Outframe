@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { emailSchema, otpSchema } from "@/lib/account/schemas";
+import { clientIp, hit, limitKey, LIMITS, tooManyMessage } from "@/lib/security/rate-limit";
 import { SITE } from "@/lib/site";
 import { supabaseAuthConfigured, supabaseServer } from "@/lib/supabase/server";
 
@@ -33,6 +34,14 @@ export async function sendCode(email: string, next: string): Promise<AuthResult>
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) return { ok: false, error: "Escribe un correo válido." };
   if (!supabaseAuthConfigured()) return notConfigured;
+  // Límite por correo (no llenarle el buzón a nadie) y por IP (no usarnos para mandar spam).
+  const byEmail = await hit(limitKey("acceso-correo", parsed.data), LIMITS.loginEmail);
+  const byIp = await hit(limitKey("acceso-ip", clientIp(await headers())), LIMITS.loginIp);
+  if (!byEmail.ok || !byIp.ok)
+    return {
+      ok: false,
+      error: tooManyMessage(Math.max(byEmail.retryAfterSec, byIp.retryAfterSec)),
+    };
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data,
@@ -50,6 +59,9 @@ export async function verifyCode(email: string, token: string): Promise<AuthResu
   const t = otpSchema.safeParse(token);
   if (!e.success || !t.success) return { ok: false, error: "El código tiene 6 dígitos." };
   if (!supabaseAuthConfigured()) return notConfigured;
+  // Un código de 6 dígitos se adivina a fuerza de intentos: máximo 10 cada 15 minutos por correo.
+  const tries = await hit(limitKey("codigo-correo", e.data), LIMITS.verifyEmail);
+  if (!tries.ok) return { ok: false, error: tooManyMessage(tries.retryAfterSec) };
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.verifyOtp({ email: e.data, token: t.data, type: "email" });
   return error ? { ok: false, error: friendly(error.message) } : { ok: true };

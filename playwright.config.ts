@@ -83,6 +83,8 @@ export default defineConfig({
           DATABASE_URL: "",
           DEMO_AUTH: "true",
           PAYMENTS_SIMULATOR: "true",
+          // Todas las pruebas salen del mismo IP: límites de intentos x100.
+          RATE_LIMIT_FACTOR: "100",
           PAYMENT_PROVIDER: "wompi",
         },
       },

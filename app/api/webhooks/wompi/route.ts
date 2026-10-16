@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { applyWebhook } from "@/lib/orders/server";
+import { clientIp, hit, limitKey, LIMITS } from "@/lib/security/rate-limit";
 import { getPaymentProvider } from "@/lib/payments/config";
 
 /**
@@ -9,6 +10,13 @@ import { getPaymentProvider } from "@/lib/payments/config";
  * Responde 200 a todo evento auténtico (aunque sea repetido) para que la pasarela no reintente.
  */
 export async function POST(request: Request) {
+  // La firma protege el pedido; el límite protege la base de datos de una inundación.
+  const limit = await hit(limitKey("webhook-wompi", clientIp(request.headers)), LIMITS.webhookIp);
+  if (!limit.ok)
+    return Response.json(
+      { error: "Demasiadas peticiones." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
   const origin = new URL(request.url).origin;
   const body = await request.text();
   let provider;

@@ -2,7 +2,10 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
+import { guardCoupon } from "@/lib/security/coupon-guard";
+import { clientIp, hit, limitKey, LIMITS, tooManyMessage } from "@/lib/security/rate-limit";
 import type { CheckoutInput } from "@/lib/orders/checkout-schema";
 import { createOrder, type CreateOrderResult } from "@/lib/orders/server";
 import { simulatorEnabled, simulatorEventsSecret } from "@/lib/payments/config";
@@ -19,7 +22,13 @@ async function origin(): Promise<string> {
 /** Crea el pedido (re-cotiza todo en el servidor y aparta el stock) y devuelve el link de pago. */
 export async function createOrderAction(input: CheckoutInput): Promise<CreateOrderResult> {
   try {
-    return await createOrder(input, await getSessionUser(), await origin());
+    const h = await headers();
+    const limit = await hit(limitKey("pedido", clientIp(h)), LIMITS.orderIp);
+    if (!limit.ok) return { ok: false, error: tooManyMessage(limit.retryAfterSec) };
+    // Quien ya agotó los intentos de cupón no puede usar el pedido para seguir adivinando.
+    const { cart, blockedMessage } = await guardCoupon(h, input.cart);
+    if (blockedMessage) return { ok: false, error: blockedMessage };
+    return await createOrder({ ...input, cart }, await getSessionUser(), await origin());
   } catch (e) {
     console.error("[checkout]", e);
     return { ok: false, error: "No pudimos crear tu pedido. Intenta de nuevo." };
@@ -33,6 +42,13 @@ export type SimulatedResult = "APPROVED" | "DECLINED" | "PENDING";
  * transaction.updated, lo firma con el secreto de eventos y lo manda al webhook real. El pedido
  * cambia de estado igual que con Wompi: únicamente si el webhook verifica la firma.
  */
+const simulationSchema = z.object({
+  reference: z.string().regex(/^OUT-\d{6}$/),
+  amountInCents: z.number().int().positive(),
+  status: z.enum(["APPROVED", "DECLINED", "PENDING"]),
+  method: z.enum(["CARD", "PSE", "NEQUI", "BANCOLOMBIA_TRANSFER"]),
+});
+
 export async function simulatePayment(
   reference: string,
   amountInCents: number,
@@ -40,6 +56,8 @@ export async function simulatePayment(
   method: string,
 ): Promise<{ ok: boolean }> {
   if (!simulatorEnabled()) return { ok: false };
+  if (!simulationSchema.safeParse({ reference, amountInCents, status, method }).success)
+    return { ok: false };
   const base = await origin();
   const id = `sim-${createHash("sha1").update(`${reference}${Date.now()}`).digest("hex").slice(0, 12)}`;
   const event: WompiEvent = {
