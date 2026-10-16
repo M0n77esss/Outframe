@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { IconInstagram, IconTikTok, IconWhatsApp } from "@/components/ui/icons";
 import { NAV_HELP, NAV_PRIMARY, SITE, whatsappLink } from "@/lib/site";
+import { CookiePreferencesButton } from "@/components/analytics/cookie-banner";
 
 /** Footer de 4 columnas (VOID): marca, tienda, ayuda y contacto con WhatsApp e Instagram. */
 export function SiteFooter() {
@@ -96,7 +97,16 @@ export function SiteFooter() {
               className="underline underline-offset-2 hover:text-azul-cielo"
             >
               Términos
-            </Link>
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href="/politica-de-cookies"
+              className="underline underline-offset-2 hover:text-azul-cielo"
+            >
+              Cookies
+            </Link>{" "}
+            ·{" "}
+            <CookiePreferencesButton className="underline underline-offset-2 hover:text-azul-cielo" />
           </p>
           <p>Pagos seguros · PSE · Nequi · Tarjeta</p>
         </div>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { flyToCart } from "@/components/cart/fly-to-cart";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics/events";
 import { useCart } from "@/lib/cart/store";
 import { IconWhatsApp } from "@/components/ui/icons";
 import { compareSizes } from "@/lib/catalog/filters";
@@ -21,6 +22,10 @@ type Props = {
   productUrl: string;
   /** Precio que ve el cliente (solo para avisar si cambia; el carrito lo cotiza el servidor). */
   priceCop: number;
+  /** Datos para la analítica (marca, categoría, slug). */
+  brand: string;
+  category: string;
+  slug: string;
 };
 
 /**
@@ -35,6 +40,9 @@ export function ProductPurchase({
   whatsappNumber,
   productUrl,
   priceCop,
+  brand,
+  category,
+  slug,
 }: Props) {
   const add = useCart((s) => s.add);
   const colors = useMemo(
@@ -169,6 +177,21 @@ export function ProductPurchase({
             setNotice("");
             void flyToCart(document.querySelector("[data-fly-source]"));
             add(chosen.id, 1, priceCop);
+            track({
+              name: "add_to_cart",
+              value: priceCop,
+              items: [
+                {
+                  item_id: slug,
+                  item_name: name,
+                  item_brand: brand,
+                  item_category: category,
+                  item_variant: [chosen.colorName, chosen.size].filter(Boolean).join(" / "),
+                  price: priceCop,
+                  quantity: 1,
+                },
+              ],
+            });
           }}
         >
           {soldOut ? "Agotado" : "Añadir al carrito"}

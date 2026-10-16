@@ -9,6 +9,7 @@ import type { z } from "zod";
 import { createOrderAction } from "@/app/(tienda)/checkout/actions";
 import { Checkbox, Field, Input, Select, describedBy } from "@/components/account/field";
 import { addressSchema } from "@/lib/account/address-schema";
+import { track } from "@/lib/analytics/events";
 import { useCart } from "@/lib/cart/store";
 import type { CartNotice } from "@/lib/cart/types";
 import { DEPARTMENTS, findDepartment, placeLabel } from "@/lib/geo/colombia";
@@ -128,6 +129,26 @@ export function CheckoutForm({ signedIn, contact, addresses, provider }: Props) 
       })
       .catch(() => undefined);
   }, [checked, priced, lines, couponCode, sampleVariantId, municipality, pointsToUse]);
+
+  // Analítica: begin_checkout una vez, con el carrito ya cotizado por el servidor.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!checked || !priced || priced.lines.length === 0 || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    track({
+      name: "begin_checkout",
+      value: priced.totalCop,
+      coupon: priced.coupon?.code,
+      items: priced.lines.map((l) => ({
+        item_id: l.slug,
+        item_name: l.name,
+        item_brand: l.brand,
+        item_variant: [l.colorName, l.size].filter(Boolean).join(" / "),
+        price: l.unitPriceCop,
+        quantity: l.quantity,
+      })),
+    });
+  }, [checked, priced]);
 
   if (!checked || !priced) {
     return (

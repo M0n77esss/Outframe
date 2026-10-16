@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Logo } from "@/components/brand/logo";
 import { ORDER_STATUS, type OrderStatusKey } from "@/lib/account/format";
+import { CONSENT_EVENT } from "@/lib/analytics/consent";
+import { trackPurchaseOnce } from "@/lib/analytics/events";
 import { useCart } from "@/lib/cart/store";
 import type { CartInput } from "@/lib/cart/types";
 import { formatCOP, formatNumber } from "@/lib/money";
@@ -47,6 +49,32 @@ export function OrderResultView({
   }, [status, polls, order.number, token]);
 
   const paid = ["pagado", "preparando", "enviado", "entregado"].includes(status);
+
+  // Analítica: la compra se informa una vez, cuando el servidor confirma el pago (nunca antes).
+  useEffect(() => {
+    if (!paid) return;
+    const send = () =>
+      trackPurchaseOnce({
+        name: "purchase",
+        transaction_id: order.number,
+        value: order.totalCop,
+        shipping: order.shippingCop,
+        coupon: order.couponCode ?? undefined,
+        items: order.items
+          .filter((i) => i.unitPriceCop > 0) // la muestra gratis no cuenta como venta
+          .map((i) => ({
+            item_id: i.slug,
+            item_name: i.name,
+            item_brand: i.brand,
+            item_variant: i.label,
+            price: i.unitPriceCop,
+            quantity: i.quantity,
+          })),
+      });
+    send();
+    window.addEventListener(CONSENT_EVENT, send, { once: true });
+    return () => window.removeEventListener(CONSENT_EVENT, send);
+  }, [paid, order]);
   const failed = ["rechazado", "cancelado"].includes(status);
 
   return (

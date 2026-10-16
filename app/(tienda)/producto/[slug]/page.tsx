@@ -20,6 +20,7 @@ import { GENDER_LABELS, sortProducts } from "@/lib/catalog/filters";
 import { getCatalog, getProduct } from "@/lib/catalog/queries";
 import type { CatalogProduct } from "@/lib/catalog/types";
 import { formatDropDate } from "@/lib/countdown";
+import { TrackViewItem } from "@/components/analytics/track-view-item";
 import { formatCOP } from "@/lib/money";
 import { SITE } from "@/lib/site";
 import { getPublicStoreSettings } from "@/lib/store/settings";
@@ -92,12 +93,12 @@ export default function ProductPage({ params }: PageProps<"/producto/[slug]">) {
 function ProductSkeleton() {
   return (
     <div className="pagina grid gap-10 pt-16 pb-seccion lg:grid-cols-12" aria-hidden="true">
-      <div className="aspect-[4/5] animate-pulse bg-tinta-50 esquina-cortada motion-reduce:animate-none lg:col-span-7" />
+      <div className="esqueleto aspect-[4/5] esquina-cortada lg:col-span-7" />
       <div className="grid content-start gap-4 lg:col-span-5">
-        <div className="h-4 w-24 bg-tinta-100" />
-        <div className="h-12 w-4/5 bg-tinta-100" />
-        <div className="h-6 w-32 bg-tinta-100" />
-        <div className="mt-6 h-40 bg-tinta-50" />
+        <div className="esqueleto h-4 w-24" />
+        <div className="esqueleto h-12 w-4/5" />
+        <div className="esqueleto h-6 w-32" />
+        <div className="esqueleto mt-6 h-40" />
       </div>
     </div>
   );
@@ -220,6 +221,9 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
                         whatsappNumber={SITE.whatsapp ?? null}
                         productUrl={url}
                         priceCop={p.priceCop}
+                        brand={p.brand.name}
+                        category={p.category.name}
+                        slug={p.slug}
                       />
                     );
                     if (!(p.badges.upcoming && p.dropAt)) return purchase;
@@ -326,6 +330,15 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
             </ul>
           </section>
         )}
+        <TrackViewItem
+          item={{
+            item_id: p.slug,
+            item_name: p.name,
+            item_brand: p.brand.name,
+            item_category: p.category.name,
+            price: p.priceCop,
+          }}
+        />
       </main>
     </>
   );

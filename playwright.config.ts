@@ -1,7 +1,33 @@
 import { defineConfig, devices } from "@playwright/test";
+import { CONSENT_COOKIE, COOKIE_POLICY_VERSION } from "./lib/analytics/consent";
 
 const PORT = Number(process.env.PORT ?? 3100);
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${PORT}`;
+
+/** Las pruebas arrancan con las cookies ya decididas ("solo necesarias") para que el banner no tape
+ * botones; la prueba del banner (analitica.spec.ts) empieza sin esta cookie. */
+const DECIDED_CONSENT = {
+  cookies: [
+    {
+      name: CONSENT_COOKIE,
+      value: encodeURIComponent(
+        JSON.stringify({
+          v: COOKIE_POLICY_VERSION,
+          analytics: false,
+          marketing: false,
+          at: "2026-10-16T00:00:00.000Z",
+        }),
+      ),
+      domain: new URL(BASE_URL).hostname,
+      path: "/",
+      expires: -1,
+      httpOnly: false,
+      secure: false,
+      sameSite: "Lax" as const,
+    },
+  ],
+  origins: [],
+};
 
 /**
  * E2E y capturas visuales. Mobile first: el proyecto "movil" (390 px) es el de referencia.
@@ -22,6 +48,7 @@ export default defineConfig({
     locale: "es-CO",
     timezoneId: "America/Bogota",
     trace: "retain-on-failure",
+    storageState: DECIDED_CONSENT,
   },
   projects: [
     {

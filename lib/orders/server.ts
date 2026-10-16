@@ -627,17 +627,20 @@ export type OrderResult = {
   discountCop: number;
   shippingCop: number;
   pointsPreview: number;
+  couponCode: string | null;
   email: string;
   provider: ProviderId | null;
   reservedUntil: string | null;
   delivery: string | null;
   address: OrderAddress;
   items: {
+    slug: string;
     name: string;
     brand: string;
     label: string;
     image: string | null;
     quantity: number;
+    unitPriceCop: number;
     totalCop: number;
   }[];
 };
@@ -667,6 +670,7 @@ export async function getOrderResult(
     discountCop: order.discountCop,
     shippingCop: order.shippingCop,
     pointsPreview: order.pointsPreview,
+    couponCode: order.couponCode,
     email: order.email,
     provider: order.paymentProvider,
     reservedUntil: order.reservedUntil?.toISOString() ?? null,
@@ -676,11 +680,13 @@ export async function getOrderResult(
         : null,
     address: order.shippingAddress,
     items: items.map((i) => ({
+      slug: i.productSlug,
       name: i.productName,
       brand: i.brandName,
       label: i.variantLabel,
       image: i.imageUrl,
       quantity: i.quantity,
+      unitPriceCop: i.unitPriceCop,
       totalCop: i.unitPriceCop * i.quantity,
     })),
   };
