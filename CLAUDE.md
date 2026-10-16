@@ -21,8 +21,10 @@ Referencia viva: `/design-system`.
   (llaves de prueba + URL pública del webhook) al desplegar en Vercel (Fase 8).
 - Fase 5 (Outspace Club) — aprobada.
 - Fase 6 (admin) — aprobada.
-- Fase 7 (pulido, analítica y legal) — hecha, pendiente de aprobación.
-- Siguiente: Fase 8 (pruebas finales y salida a producción).
+- Fase 7 (pulido, analítica y legal) — aprobada.
+- Fase 8 (lanzamiento) — código listo (seguridad, copias, guías). Falta lo que depende de las
+  cuentas del usuario: GitHub + Vercel, dominio, llaves de producción y compra real
+  (`docs/LANZAMIENTO.md`).
 
 ## Carrito (Fase 2)
 
@@ -152,6 +154,21 @@ Referencia viva: `/design-system`.
 - Lighthouse móvil (mediana de 3): home 90, catálogo 86, producto 94, checkout 91; A11y/BP 100.
   El checkout tiene SEO 63 a propósito: es `noindex` (no debe salir en Google).
 
+## Seguridad y lanzamiento (Fase 8)
+
+- Cabeceras (CSP sin nonces a propósito por PPR, HSTS, DENY, nosniff…): `lib/security/headers.ts`.
+- Límites de intentos en Postgres (`rate_limits`, migraciones 0012/0013): `lib/security/rate-limit.ts`
+  (acceso por correo/IP, código, cupones inválidos vía `coupon-guard.ts`, pedidos, webhooks).
+  `RATE_LIMIT_FACTOR=100` en E2E (un solo IP). Limpieza en el cron de reservas.
+- Parámetros de URL con Zod: `lib/security/params.ts` (400 si no cuadran).
+- `checkRuntimeConfig` (`lib/security/env-check.ts`, desde `instrumentation.ts`): en producción
+  el servidor NO arranca con `DEMO_AUTH`/`PAYMENTS_SIMULATOR` o sin secretos; `demoAuthEnabled()`
+  también se apaga en producción.
+- RLS: test que falla si una tabla pública queda sin RLS o si anon puede escribir (`db/rls.test.ts`).
+- Copias: `db/backup.ts` + `npm run db:backup` / `db:restore` (JSON.gz en `backups/`, ignorado).
+- `/api/health` consulta la base. Vercel: región `yul1` (junto a Supabase ca-central-1).
+- Guías: `docs/OPERACION.md` (día a día) y `docs/LANZAMIENTO.md` (despliegue, entornos, checklist).
+
 ## Stack
 
 Next.js 16 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`) · React 19.3 ·
@@ -196,6 +213,9 @@ npm run db:generate    # nueva migración desde db/schema.ts
 npm run db:migrate     # aplica migraciones a DATABASE_URL (lee .env.local)
 npm run db:seed        # carga el catálogo de ejemplo en DATABASE_URL
 npm run seed:images    # regenera las imágenes de prueba de productos
+npm run db:backup      # copia de seguridad de DATABASE_URL → backups/
+npm run db:restore -- <archivo>   # restaura en una base NUEVA con migraciones
+npm run check:secrets  # tras compilar: ningún secreto en el código del navegador
 node scripts/lighthouse.mjs http://localhost:3100/ home   # Lighthouse móvil (con :3100 corriendo)
 ```
 
