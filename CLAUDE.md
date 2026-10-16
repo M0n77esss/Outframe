@@ -20,8 +20,9 @@ Referencia viva: `/design-system`.
 - Fase 4 (checkout y pagos) — aprobada con el simulador. Pendiente: probar el sandbox real de Wompi
   (llaves de prueba + URL pública del webhook) al desplegar en Vercel (Fase 8).
 - Fase 5 (Outspace Club) — aprobada.
-- Fase 6 (admin) — hecha, pendiente de aprobación.
-- Siguiente: Fase 7.
+- Fase 6 (admin) — aprobada.
+- Fase 7 (pulido, analítica y legal) — hecha, pendiente de aprobación.
+- Siguiente: Fase 8 (pruebas finales y salida a producción).
 
 ## Carrito (Fase 2)
 
@@ -131,6 +132,26 @@ Referencia viva: `/design-system`.
 - Ajustes de la tienda en `store_settings` (`lib/store/settings.ts`, tag "tienda"): umbral de envío
   gratis que usan carrito, checkout, cinta de avisos, ficha y `/envios` (`{envioGratis}` en `pages.ts`).
 
+## Pulido, analítica y legal (Fase 7)
+
+- Cookies: `lib/analytics/consent.ts` (cookie `outspace-cookies` con versión `COOKIE_POLICY_VERSION` y
+  fecha) y `components/analytics/cookie-banner.tsx` (se reabre con "Preferencias de cookies" del footer).
+  `AnalyticsScripts` carga GA4 / Meta Pixel / TikTok Pixel SOLO con permiso y si hay ID
+  (`NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_TIKTOK_PIXEL_ID`).
+- Eventos (`lib/analytics/events.ts`, `track`): view_item (ficha), add_to_cart (`ProductPurchase`),
+  begin_checkout (checkout cotizado), purchase (resultado, solo con pago confirmado, una vez por
+  pedido). Sin datos personales. Quedan en `window.outspaceEvents` (E2E: `analitica.spec.ts`).
+- Playwright arranca cada contexto con la cookie de "solo necesarias" (`playwright.config.ts`) para
+  que el banner no tape botones; quien prueba el banner usa `storageState` vacío.
+- Legales: `legal` en `lib/content/pages.ts` (términos, datos, cambios/retracto/reversión, envíos,
+  cookies) muestra "Plantilla para revisar" hasta poner `reviewed: true`. Datos entre corchetes
+  ([RAZÓN SOCIAL], [NIT]…) para completar.
+- WhatsApp flotante (`components/layout/whatsapp-float.tsx`, mensaje según la página), cursor de marca
+  (`components/motion/custom-cursor.tsx`, solo ratón y sin reduced motion), esqueletos `.esqueleto`.
+- Accesibilidad: `tests/e2e/accesibilidad.spec.ts` (axe, WCAG 2.2 AA) en todas las pantallas.
+- Lighthouse móvil (mediana de 3): home 90, catálogo 86, producto 94, checkout 91; A11y/BP 100.
+  El checkout tiene SEO 63 a propósito: es `noindex` (no debe salir en Google).
+
 ## Stack
 
 Next.js 16 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`) · React 19.3 ·
@@ -193,7 +214,7 @@ NO leas archivos con `Get-Content -Raw` para reescribirlos: corrompe las tildes;
   `app/api` rutas API/webhooks · `app/design-system` página interna (noindex).
 - Rutas de la tienda (en español): `/`, `/tienda`, `/hombre`, `/mujer`, `/sneakers`,
   `/perfumes/arabes`, `/perfumes/disenador`, `/buscar`, `/producto/[slug]`, `/autenticidad`,
-  `/envios`, `/cambios-y-devoluciones`, `/contacto`, `/preguntas-frecuentes`, `/tratamiento-de-datos`,
+  `/envios`, `/cambios-y-devoluciones`, `/contacto`, `/preguntas-frecuentes`, `/tratamiento-de-datos`, `/politica-de-cookies`,
   `/carrito`, `/checkout`, `/entrar`, `/cuenta` (pedidos, deseos, direcciones, perfil, privacidad).
   API: `/api/buscar`, `/api/carrito`, `/api/sesion`, `/api/deseos`, `/api/cuenta/datos`.
 - `components/ui` primitivas con la marca (Button, Tag, Price, IndexCounter, ColorDots, icons) ·

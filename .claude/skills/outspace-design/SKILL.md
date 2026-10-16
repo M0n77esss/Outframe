@@ -93,6 +93,8 @@ gris difusa.
 | `Countdown`                                                                 | Drops y Black Friday (`target` ISO con `-05:00`)                                   |
 | `PageTransition` + `<Link transitionTypes={["nav-adelante"\|"nav-atras"]}>` | Cambio de página (View Transitions); cabecera con `viewTransitionName: "cabecera"` |
 | `SmoothScroll`                                                              | Ya está en el layout raíz (Lenis con la primera rueda del ratón)                   |
+| `CustomCursor`                                                              | Anillo azul que sigue al ratón y crece sobre lo pulsable (layout de la tienda)     |
+| `.esqueleto`                                                                | Esqueletos de carga: bloque niebla con brillo azul que cruza (CSS, solo transform) |
 
 Reglas:
 
@@ -106,16 +108,24 @@ Reglas:
 - Las máscaras de línea dejan aire arriba para las tildes (`.rt-linea-mask`). Prueba siempre
   con Á, É, Í, Ó, Ú, Ñ.
 
-## 6. Accesibilidad y rendimiento (mínimos)
+## 6. Piezas fijas de la tienda
+
+- Banner de cookies (`components/analytics/cookie-banner.tsx`): "Aceptar todas" y "Solo necesarias"
+  con el mismo peso; nada de analítica sin permiso. Eventos con `track()` de `lib/analytics/events.ts`.
+- WhatsApp flotante (`components/layout/whatsapp-float.tsx`): mensaje según la página.
+- Páginas legales: `legal` en `lib/content/pages.ts` muestra el aviso de plantilla.
+
+## 7. Accesibilidad y rendimiento (mínimos)
 
 - Contraste AA: revisa la tabla de color. Azul cielo + blanco solo en titulares grandes.
 - Foco visible (ya global), navegación completa con teclado, `alt` en imágenes de contenido
   (`alt=""` en decorativas), "Saltar al contenido" en el layout.
 - Precios: `<Price>` incluye texto para lectores de pantalla ("antes").
 - Lighthouse móvil: Performance ≥ 85 (≥ 90 en /design-system), Accessibility ≥ 95, CLS < 0,1.
+- axe sin problemas serios ni críticos (`tests/e2e/accesibilidad.spec.ts`). Tablas con scroll: región enfocable.
   Imágenes decorativas del hero: `preload` y la menor resolución posible (suelen ser el LCP).
 
-## 7. Prohibido
+## 8. Prohibido
 
 - Sombras grises genéricas y difusas.
 - Botones redondeados por defecto (la píldora es solo para filtros/navegación).
