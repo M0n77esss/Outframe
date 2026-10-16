@@ -40,11 +40,14 @@ function NavList({ pathname }: { pathname: string }) {
               href={item.href}
               aria-current={active(item.href) ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 font-etiqueta text-tinta-300 transition-colors hover:text-blanco",
+                "group flex items-center gap-3 px-3 py-2 font-etiqueta text-tinta-300 transition-colors hover:text-blanco",
                 "aria-[current=page]:bg-blanco aria-[current=page]:text-negro",
               )}
             >
-              <span className="hidden opacity-60 lg:inline" aria-hidden="true">
+              <span
+                className="hidden text-tinta-300 group-aria-[current=page]:text-tinta-500 lg:inline"
+                aria-hidden="true"
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
               {item.label}

@@ -17,8 +17,8 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="min-h-svh bg-tinta-50 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] print:block print:bg-blanco">
       <aside className="tema-oscuro sticky top-0 z-30 grid gap-3 bg-negro px-4 py-3 lg:h-svh lg:content-start lg:gap-8 lg:py-6 print:hidden">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/admin" className="flex items-center gap-2" aria-label="Panel de OUTSPACE">
-            <Logo variant="figura-nombre" tone="blanco" title="" className="w-20" />
+          <Link href="/admin" className="flex items-center gap-2">
+            <Logo variant="figura-nombre" tone="blanco" title="OUTSPACE" className="w-20" />
             <span className="font-etiqueta text-azul-cielo">[ admin ]</span>
           </Link>
           <Link

@@ -25,7 +25,7 @@ export function Field({
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
       <label htmlFor={id} className="font-etiqueta text-texto-suave">
-        {label} {optional && <span className="normal-case opacity-80">(opcional)</span>}
+        {label} {optional && <span className="normal-case">(opcional)</span>}
       </label>
       {children}
       {hint && !error && (

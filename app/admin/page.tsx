@@ -62,7 +62,7 @@ async function Dashboard() {
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card title="Últimos pedidos">
-          <TableWrap>
+          <TableWrap label="Últimos pedidos">
             <table className={tableClass}>
               <thead>
                 <tr>

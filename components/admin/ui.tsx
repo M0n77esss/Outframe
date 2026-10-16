@@ -57,8 +57,18 @@ export function Stat({ label, value, hint }: { label: string; value: string; hin
 export const tableClass =
   "w-full border-collapse text-left text-sm [&_th]:border-b-2 [&_th]:border-linea [&_th]:px-3 [&_th]:py-2 [&_th]:font-etiqueta [&_th]:font-normal [&_th]:text-texto-suave [&_td]:border-b [&_td]:border-linea-suave [&_td]:px-3 [&_td]:py-2.5 [&_tbody_tr:hover]:bg-tinta-50";
 
-export function TableWrap({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto border border-linea-suave bg-blanco">{children}</div>;
+/** Tabla con desplazamiento lateral: se puede enfocar para moverla con las flechas del teclado. */
+export function TableWrap({ children, label = "Tabla" }: { children: ReactNode; label?: string }) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="overflow-x-auto border border-linea-suave bg-blanco"
+    >
+      {children}
+    </div>
+  );
 }
 
 export const buttonClass = {

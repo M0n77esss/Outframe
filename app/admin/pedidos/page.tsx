@@ -99,7 +99,7 @@ async function Pedidos({
           Limpiar
         </Link>
       </form>
-      <TableWrap>
+      <TableWrap label="Pedidos">
         <table className={tableClass} data-testid="tabla-pedidos">
           <thead>
             <tr>

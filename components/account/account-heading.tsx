@@ -24,10 +24,10 @@ export function AccountHeading({
 
 export function AccountSkeleton() {
   return (
-    <div className="grid gap-4" aria-busy="true" aria-label="Cargando">
-      <div className="h-6 w-32 bg-tinta-100 motion-ok:animate-pulse" />
-      <div className="h-14 w-2/3 bg-tinta-100 motion-ok:animate-pulse" />
-      <div className="mt-4 h-40 bg-tinta-50 motion-ok:animate-pulse" />
+    <div className="grid gap-4" role="status" aria-busy="true" aria-label="Cargando">
+      <div className="esqueleto h-6 w-32" />
+      <div className="esqueleto h-14 w-2/3" />
+      <div className="esqueleto mt-4 h-40" />
     </div>
   );
 }

@@ -54,7 +54,7 @@ async function Clientes({
         />
         <button className={buttonClass.secondary}>Buscar</button>
       </form>
-      <TableWrap>
+      <TableWrap label="Clientes">
         <table className={tableClass} data-testid="tabla-clientes">
           <thead>
             <tr>

@@ -91,7 +91,10 @@ async function CollectionResults({
             <FilterGroups facets={facets} options={options} />
           </div>
         </aside>
-        <section aria-label="Productos" className="lg:col-span-9">
+        <section aria-labelledby="titulo-productos" className="lg:col-span-9">
+          <h2 id="titulo-productos" className="sr-only">
+            Productos
+          </h2>
           <div className="sticky top-[5.6rem] z-30 flex flex-wrap items-center justify-between gap-3 bg-fondo py-3 [box-shadow:0_0_0_100vmax_var(--fondo)] [clip-path:inset(0_-100vmax)] sm:top-[6.1rem] lg:static lg:bg-transparent lg:py-0 lg:[box-shadow:none] lg:[clip-path:none]">
             <p className="font-etiqueta" role="status">
               {results.length} {results.length === 1 ? "producto" : "productos"}
@@ -147,9 +150,9 @@ export function GridSkeleton() {
       <ul className="grid grid-cols-2 gap-x-3 gap-y-10 sm:grid-cols-3 md:gap-x-5 lg:ml-[25%]">
         {Array.from({ length: 6 }, (_, i) => (
           <li key={i}>
-            <div className="aspect-[4/5] animate-pulse bg-tinta-50 esquina-cortada motion-reduce:animate-none" />
-            <div className="mt-3 h-3 w-1/3 bg-tinta-100" />
-            <div className="mt-2 h-4 w-2/3 bg-tinta-100" />
+            <div className="esqueleto aspect-[4/5] esquina-cortada" />
+            <div className="esqueleto mt-3 h-3 w-1/3" />
+            <div className="esqueleto mt-2 h-4 w-2/3" />
           </li>
         ))}
       </ul>

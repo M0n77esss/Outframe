@@ -74,7 +74,7 @@ async function Productos({
         </select>
         <button className={buttonClass.secondary}>Filtrar</button>
       </form>
-      <TableWrap>
+      <TableWrap label="Productos">
         <table className={tableClass} data-testid="tabla-productos">
           <thead>
             <tr>
