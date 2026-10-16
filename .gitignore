@@ -51,3 +51,6 @@ next-env.d.ts
 /playwright/.cache/
 /tests/screenshots/
 /lighthouse/
+
+# Fotos subidas desde el admin en desarrollo (almacenamiento local)
+.uploads/
