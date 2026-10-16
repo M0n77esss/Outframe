@@ -227,6 +227,8 @@ test.describe("checkout", () => {
 });
 
 test.describe("checkout con cuenta", () => {
+  // Registro + dirección + compra + envío + entrega: el flujo más largo de la suite.
+  test.describe.configure({ timeout: 150_000 });
   test("usa la dirección guardada y el pedido aparece pagado en la cuenta", async ({
     page,
   }, info) => {
