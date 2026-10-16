@@ -71,6 +71,20 @@
       "when": 1792100466619,
       "tag": "0009_club_extra",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792129408704,
+      "tag": "0010_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1792129411314,
+      "tag": "0011_admin_rls",
+      "breakpoints": true
     }
   ]
 }

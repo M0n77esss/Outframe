@@ -166,7 +166,9 @@ describe("RLS de las cuentas", () => {
 
   it("los consentimientos y los pedidos no se pueden reescribir desde fuera", async () => {
     await expect(asUser(USER_A, "update consents set granted = false")).rejects.toThrow();
-    await expect(asUser(USER_A, "update orders set total_cop = 1")).rejects.toThrow();
+    // Sin ser admin, la política no deja tocar ninguna fila (0 filas actualizadas).
+    const changed = await asUser(USER_A, "update orders set total_cop = 1 returning 1");
+    expect(changed).toHaveLength(0);
   });
 });
 
@@ -218,5 +220,52 @@ describe("Outspace Club: libro de puntos", () => {
         `insert into loyalty_ledger (user_id, type, points, reason) values ('${USER_A}', 'ajuste', 1000000, 'trampa')`,
       ),
     ).rejects.toThrow();
+  });
+});
+
+describe("Admin (Fase 6)", () => {
+  const ADMIN = "44444444-4444-4444-8444-444444444444";
+  beforeAll(async () => {
+    await client.exec(
+      `INSERT INTO staff (user_id, email) VALUES ('${ADMIN}', 'admin@outspace.test')`,
+    );
+  });
+
+  it("un cliente no es admin y no puede editar el catálogo, ver pedidos ajenos ni hacerse admin", async () => {
+    const [row] = await asUser<{ es: boolean }>(USER_A, "select es_admin() as es");
+    expect(row?.es).toBe(false);
+    const updated = await asUser(USER_A, "update products set price_cop = 1 returning 1");
+    expect(updated).toHaveLength(0);
+    const orders = await asUser<{ n: number }>(USER_A, "select count(*)::int as n from orders");
+    expect(orders[0]?.n).toBe(1); // solo el suyo
+    await expect(
+      asUser(USER_A, `insert into staff (user_id, email) values ('${USER_A}', 'yo@x.co')`),
+    ).rejects.toThrow();
+  });
+
+  it("un admin gestiona el catálogo y ve todos los pedidos y clientes", async () => {
+    const [row] = await asUser<{ es: boolean }>(ADMIN, "select es_admin() as es");
+    expect(row?.es).toBe(true);
+    const updated = await asUser(ADMIN, "update products set featured = featured returning 1");
+    expect(updated.length).toBeGreaterThan(1);
+    const orders = await asUser<{ n: number }>(ADMIN, "select count(*)::int as n from orders");
+    expect(orders[0]?.n).toBeGreaterThanOrEqual(2);
+    const profiles = await asUser<{ n: number }>(ADMIN, "select count(*)::int as n from profiles");
+    expect(profiles[0]?.n).toBeGreaterThanOrEqual(2);
+  });
+
+  it("el admin ajusta puntos solo con movimientos 'ajuste' firmados por él, y no edita el libro", async () => {
+    await expect(
+      asUser(
+        ADMIN,
+        `insert into loyalty_ledger (user_id, type, points, reason, created_by) values ('${USER_A}', 'ganado', 999, 'x', '${ADMIN}')`,
+      ),
+    ).rejects.toThrow();
+    const ok = await asUser(
+      ADMIN,
+      `insert into loyalty_ledger (user_id, type, points, reason, created_by) values ('${USER_A}', 'ajuste', 50, 'Compensación', '${ADMIN}') returning 1`,
+    );
+    expect(ok).toHaveLength(1);
+    await expect(asUser(ADMIN, "update loyalty_ledger set points = 1")).rejects.toThrow();
   });
 });

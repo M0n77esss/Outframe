@@ -560,3 +560,39 @@ export const loyaltyNotices = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.key] })],
 );
+
+/* ───────────────────────────── ADMIN (Fase 6) ───────────────────────────── */
+
+export const staffRoleEnum = pgEnum("staff_role", ["admin"]);
+
+/** Equipo con acceso al panel /admin. El rol se comprueba en el servidor y con RLS (es_admin()). */
+export const staff = pgTable("staff", {
+  userId: uuid("user_id").primaryKey(),
+  email: text("email").notNull(),
+  role: staffRoleEnum("role").notNull().default("admin"),
+  createdBy: uuid("created_by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Ajustes de la tienda editables desde el admin (p. ej. "tienda" → umbral de envío gratis). */
+export const storeSettings = pgTable("store_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedBy: uuid("updated_by"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Registro de lo que hace el equipo en el admin: quién, qué y cuándo. Solo inserciones. */
+export const adminAudit = pgTable(
+  "admin_audit",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    adminId: uuid("admin_id").notNull(),
+    action: text("action").notNull(),
+    entity: text("entity").notNull(),
+    entityId: text("entity_id"),
+    detail: jsonb("detail"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("admin_audit_entity_idx").on(t.entity, t.entityId, t.createdAt)],
+);
