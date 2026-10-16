@@ -24,7 +24,10 @@
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/db-seed.mts",
     "db:studio": "node --env-file-if-exists=.env.local ./node_modules/drizzle-kit/bin.cjs studio",
     "seed:images": "tsx scripts/products/build-images.mts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "db:backup": "tsx --env-file-if-exists=.env.local scripts/db-backup.mts",
+    "db:restore": "tsx --env-file-if-exists=.env.local scripts/db-restore.mts"
   },
   "lint-staged": {
     "*.{ts,tsx,mjs,mts}": [

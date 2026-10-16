@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Fotos subidas desde el admin en desarrollo (almacenamiento local)
 .uploads/
+
+# Copias de seguridad de la base (datos personales: nunca al repositorio)
+backups/
