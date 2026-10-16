@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { createElement } from "react";
 import { getDb, type Database } from "@/db";
@@ -32,6 +32,15 @@ import {
   type ShippingRate,
 } from "@/lib/shipping/zones";
 import { SITE } from "@/lib/site";
+import { clampRedemption, earnPoints, maxRedeemablePoints } from "@/lib/loyalty/rules";
+import {
+  memberContext,
+  onOrderPaid,
+  onOrderReversed,
+  RedemptionError,
+  reserveRedemption,
+  returnRedemption,
+} from "@/lib/loyalty/server";
 import { checkoutSchema, TERMS_VERSION, type CheckoutInput } from "./checkout-schema";
 import { releasesStock, statusAfterPayment } from "./status";
 
@@ -63,25 +72,68 @@ export async function loadShippingRates(): Promise<ShippingRate[]> {
 export type CheckoutQuote = {
   priced: PricedCart;
   shipping: ShippingQuote | null;
-  /** Total a pagar: productos con descuento + envío (si ya hay municipio). */
+  /** Total a pagar: productos con descuento − puntos + envío (si ya hay municipio). */
   totalCop: number;
+  /** Outspace Club: canje (máximo 30 % de los productos) y puntos que ganará. */
+  points: {
+    available: number;
+    max: number;
+    used: number;
+    discountCop: number;
+    earn: number;
+    pointValueCop: number;
+    tier: { key: string; name: string };
+  };
 };
 
-/** Cotización completa del checkout. Todo en el servidor, con precios y stock frescos. */
+/** Cotización completa del checkout. Todo en el servidor, con precios, stock y puntos frescos. */
 export async function quoteCheckout(
   cart: CartInput,
   municipalityCode?: string | null,
+  opts: { userId?: string | null; pointsToUse?: number } = {},
 ): Promise<CheckoutQuote> {
-  const priced = await quoteCart(cart);
-  const shipping = municipalityCode
+  const ctx = await memberContext(opts.userId ?? null);
+  const priced = await quoteCart(cart, {
+    multiplier: ctx.multiplier,
+    earlyAccessHours: ctx.tier.earlyAccess ? ctx.settings.earlyAccessHours : 0,
+  });
+  const productsCop = priced.totalCop;
+  let shipping = municipalityCode
     ? quoteShipping(
         municipalityCode,
-        priced.totalCop,
+        productsCop,
         await loadShippingRates(),
         SITE.freeShippingFromCop,
       )
     : null;
-  return { priced, shipping, totalCop: priced.totalCop + (shipping?.costCop ?? 0) };
+  // Niveles Órbita y Galaxia: envío gratis siempre.
+  if (shipping && ctx.tier.freeShipping && !shipping.free) {
+    shipping = { ...shipping, costCop: 0, free: true };
+  }
+  const redemption = opts.userId
+    ? clampRedemption(opts.pointsToUse ?? 0, productsCop, ctx.available, ctx.settings)
+    : { points: 0, discountCop: 0 };
+  const earn = earnPoints({
+    productsCop,
+    pointsDiscountCop: redemption.discountCop,
+    tier: ctx.tier,
+    birthdayMonth: ctx.birthdayMonth,
+    settings: ctx.settings,
+  });
+  return {
+    priced,
+    shipping,
+    totalCop: productsCop - redemption.discountCop + (shipping?.costCop ?? 0),
+    points: {
+      available: ctx.available,
+      max: opts.userId ? maxRedeemablePoints(productsCop, ctx.available, ctx.settings) : 0,
+      used: redemption.points,
+      discountCop: redemption.discountCop,
+      earn,
+      pointValueCop: ctx.settings.pointValueCop,
+      tier: { key: ctx.tier.key, name: ctx.tier.name },
+    },
+  };
 }
 
 /* ───────────── Crear pedido ───────────── */
@@ -125,7 +177,10 @@ export async function createOrder(
   }
 
   // 2 · Cotiza de nuevo: si algo cambió (precio, stock), se avisa antes de cobrar.
-  const quote = await quoteCheckout(input.cart, address.municipalityCode);
+  const quote = await quoteCheckout(input.cart, address.municipalityCode, {
+    userId: user?.id ?? null,
+    pointsToUse: input.pointsToUse ?? 0,
+  });
   const { priced, shipping } = quote;
   const blocking = priced.notices.filter((n) => BLOCKING.includes(n.kind));
   if (blocking.length) {
@@ -200,7 +255,9 @@ export async function createOrder(
           shippingZone: shipping.zone,
           shippingDaysMin: shipping.daysMin,
           shippingDaysMax: shipping.daysMax,
-          pointsPreview: priced.points,
+          pointsPreview: quote.points.earn,
+          pointsRedeemed: quote.points.used,
+          pointsDiscountCop: quote.points.discountCop,
           paymentProvider: providerId,
           reservedUntil,
           accessToken,
@@ -241,10 +298,24 @@ export async function createOrder(
         status: "pendiente_pago",
         note: `Recibimos tu pedido. Apartamos tus productos por ${RESERVATION_MINUTES} minutos.`,
       });
+      // Canje de puntos: se valida otra vez contra el libro DENTRO de la transacción.
+      if (user && quote.points.used > 0) {
+        await reserveRedemption(tx, user.id, order!.id, quote.points.used, now);
+      }
+      // Galaxia: producto sorpresa en algunos pedidos (1 de cada 3), anotado para el equipo.
+      if (user && quote.points.tier.key === "galaxia" && randomInt(3) === 0) {
+        await tx.insert(orderEvents).values({
+          orderId: order!.id,
+          status: "pendiente_pago",
+          note: "Galaxia: incluir un producto sorpresa en este pedido.",
+        });
+      }
       return order!;
     });
   } catch (e) {
-    if (e instanceof StockError) return { ok: false, error: e.message };
+    if (e instanceof StockError || e instanceof RedemptionError) {
+      return { ok: false, error: e.message };
+    }
     throw e;
   }
 
@@ -270,7 +341,7 @@ export async function createOrder(
         unitPriceCop: l.unitPriceCop,
       })),
       shippingCop: shipping.costCop,
-      discountCop: priced.discountCop,
+      discountCop: priced.discountCop + quote.points.discountCop,
     });
     await notifyOrder(created.id, "recibido", origin);
     return { ok: true, number: created.number, paymentUrl: url };
@@ -278,17 +349,20 @@ export async function createOrder(
     console.error("[pedido] no se pudo crear el pago", e);
     await db.transaction(async (tx) => {
       await releaseStock(tx, created.id);
+      await returnRedemption(tx, {
+        id: created.id,
+        userId: user?.id ?? null,
+        number: created.number,
+      });
       await tx
         .update(orders)
         .set({ status: "cancelado", updatedAt: new Date() })
         .where(eq(orders.id, created.id));
-      await tx
-        .insert(orderEvents)
-        .values({
-          orderId: created.id,
-          status: "cancelado",
-          note: "No se pudo abrir la pasarela de pago.",
-        });
+      await tx.insert(orderEvents).values({
+        orderId: created.id,
+        status: "cancelado",
+        note: "No se pudo abrir la pasarela de pago.",
+      });
     });
     return {
       ok: false,
@@ -360,12 +434,13 @@ export async function releaseExpiredReservations(now = new Date()): Promise<numb
   for (const { id } of expired) {
     await db.transaction(async (tx) => {
       const [o] = await tx
-        .select({ status: orders.status })
+        .select({ status: orders.status, userId: orders.userId, number: orders.number })
         .from(orders)
         .where(eq(orders.id, id))
         .for("update");
       if (o?.status !== "pendiente_pago") return;
       await releaseStock(tx, id);
+      await returnRedemption(tx, { id, userId: o.userId, number: o.number });
       await tx
         .update(orders)
         .set({ status: "cancelado", updatedAt: new Date() })
@@ -467,6 +542,16 @@ export async function applyWebhook(
       })
       .where(eq(orders.id, order.id));
     await tx.insert(orderEvents).values({ orderId: order.id, status: next, note });
+    // Outspace Club: puntos pendientes al pagar (y revalidación del canje); devoluciones si no.
+    if (next === "pagado") {
+      const warning = await onOrderPaid(tx, order);
+      if (warning)
+        await tx.insert(orderEvents).values({ orderId: order.id, status: next, note: warning });
+    } else if (next === "rechazado" || next === "cancelado") {
+      await returnRedemption(tx, order);
+    } else if (next === "reembolsado") {
+      await onOrderReversed(tx, order);
+    }
     if (next === "pagado" && order.couponCode) {
       await tx
         .update(coupons)
@@ -505,14 +590,17 @@ export async function markShipped(
   await notifyOrder(orderId, "enviado", origin);
 }
 
-export async function markDelivered(orderId: string, origin: string) {
+/** deliveredAt: fecha real de la entrega (desde ahí cuentan los 5 días hábiles del retracto). */
+export async function markDelivered(orderId: string, origin: string, deliveredAt = new Date()) {
   const db = await getDb();
   await db.transaction(async (tx) => {
     await tx
       .update(orders)
-      .set({ status: "entregado", updatedAt: new Date() })
+      .set({ status: "entregado", deliveredAt, updatedAt: new Date() })
       .where(eq(orders.id, orderId));
-    await tx.insert(orderEvents).values({ orderId, status: "entregado", note: "Entregado." });
+    await tx
+      .insert(orderEvents)
+      .values({ orderId, status: "entregado", note: "Entregado.", createdAt: deliveredAt });
   });
   await notifyOrder(orderId, "entregado", origin);
 }

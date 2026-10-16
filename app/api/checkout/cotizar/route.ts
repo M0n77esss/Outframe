@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getSessionUser } from "@/lib/auth/session";
 import { cartInputSchema } from "@/lib/cart/server";
 import { quoteCheckout } from "@/lib/orders/server";
 
@@ -9,11 +10,16 @@ const body = z.object({
     .string()
     .regex(/^\d{5}$/)
     .nullish(),
+  pointsToUse: z.number().int().min(0).max(10_000_000).optional(),
 });
 
 export async function POST(request: Request) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Datos inválidos." }, { status: 400 });
-  const quote = await quoteCheckout(parsed.data.cart, parsed.data.municipalityCode);
+  const user = await getSessionUser();
+  const quote = await quoteCheckout(parsed.data.cart, parsed.data.municipalityCode, {
+    userId: user?.id ?? null,
+    pointsToUse: parsed.data.pointsToUse ?? 0,
+  });
   return Response.json(quote, { headers: { "Cache-Control": "no-store" } });
 }

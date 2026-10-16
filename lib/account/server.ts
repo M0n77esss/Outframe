@@ -7,6 +7,9 @@ import {
   cartItems,
   carts,
   consents,
+  loyaltyLedger,
+  loyaltyMembers,
+  loyaltyNotices,
   orderEvents,
   orderItems,
   orders,
@@ -15,6 +18,7 @@ import {
   type OrderAddress,
 } from "@/db/schema";
 import { getCatalog } from "@/lib/catalog/queries";
+import { onOrderPaid } from "@/lib/loyalty/server";
 import { findDepartment, findMunicipality } from "@/lib/geo/colombia";
 import type { AddressData } from "./address-schema";
 import { CONSENT_VERSIONS, type ProfileData } from "./schemas";
@@ -120,7 +124,20 @@ export async function claimGuestOrders(userId: string, email: string): Promise<n
         eq(orders.isTest, false),
       ),
     )
-    .returning({ id: orders.id });
+    .returning({
+      id: orders.id,
+      number: orders.number,
+      status: orders.status,
+      pointsPreview: orders.pointsPreview,
+      pointsRedeemed: orders.pointsRedeemed,
+    });
+  // Los pedidos ya pagados suman sus puntos (pendientes hasta el fin del retracto).
+  const paid = claimed.filter((o) =>
+    ["pagado", "preparando", "enviado", "entregado"].includes(o.status),
+  );
+  for (const o of paid) {
+    await db.transaction((tx) => onOrderPaid(tx, { ...o, userId, pointsRedeemed: 0 }));
+  }
   return claimed.length;
 }
 
@@ -454,6 +471,11 @@ export async function deleteAccountData(userId: string): Promise<void> {
     await tx.delete(addresses).where(eq(addresses.userId, userId));
     await tx.delete(consents).where(eq(consents.userId, userId));
     await tx.delete(profiles).where(eq(profiles.userId, userId));
+    // Outspace Club: el libro es inalterable salvo al borrar la cuenta (permiso solo en esta transacción).
+    await tx.execute(sql`select set_config('outspace.permitir_borrado', 'si', true)`);
+    await tx.delete(loyaltyLedger).where(eq(loyaltyLedger.userId, userId));
+    await tx.delete(loyaltyMembers).where(eq(loyaltyMembers.userId, userId));
+    await tx.delete(loyaltyNotices).where(eq(loyaltyNotices.userId, userId));
     const own = await tx.select({ id: carts.id }).from(carts).where(eq(carts.userId, userId));
     if (own.length) {
       await tx.delete(cartItems).where(

@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/session";
+import { cartOptionsFor } from "@/lib/loyalty/server";
 import { cartInputSchema, getAccountCart, quoteCart, saveAccountCart } from "@/lib/cart/server";
 
 /**
@@ -17,8 +18,8 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Carrito inválido." }, { status: 400 });
   }
-  const priced = await quoteCart(parsed.data);
   const user = await getSessionUser();
+  const priced = await quoteCart(parsed.data, await cartOptionsFor(user?.id));
   if (user) await saveAccountCart(user.id, priced.normalized);
   return Response.json(priced, { headers: { "Cache-Control": "no-store" } });
 }

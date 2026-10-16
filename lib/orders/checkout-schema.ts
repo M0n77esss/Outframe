@@ -37,6 +37,8 @@ export const checkoutSchema = z.object({
   contact: contactSchema,
   shipping: shippingSchema,
   provider: z.enum(["wompi", "mercadopago"]).optional(),
+  /** Puntos Outspace que quiere usar (el servidor los valida y ajusta al máximo permitido). */
+  pointsToUse: z.number().int().min(0).max(10_000_000).optional(),
   acceptTerms: z.literal(true, "Acepta los términos y condiciones para pagar."),
   cart: z.object({
     lines: z

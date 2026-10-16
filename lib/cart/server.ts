@@ -13,6 +13,7 @@ import {
   productVariants,
 } from "@/db/schema";
 import { SITE } from "@/lib/site";
+import { cartOptionsFor } from "@/lib/loyalty/server";
 import { mergeCartLines, normalizeCouponCode, priceCart } from "./pricing";
 import {
   DEFAULT_CART_SETTINGS,
@@ -43,10 +44,10 @@ export function cartSettings() {
 }
 
 /** Lee variantes FRESCAS (sin caché): precio y stock tal como están ahora en la base de datos. */
-async function loadVariants(where: {
-  variantIds?: string[];
-  productIds?: string[];
-}): Promise<VariantInfo[]> {
+async function loadVariants(
+  where: { variantIds?: string[]; productIds?: string[] },
+  earlyAccessHours = 0,
+): Promise<VariantInfo[]> {
   const db = await getDb();
   const cond = where.variantIds
     ? inArray(productVariants.id, where.variantIds)
@@ -76,7 +77,8 @@ async function loadVariants(where: {
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .where(and(cond, eq(products.status, "publicado")))
     .orderBy(asc(productVariants.position));
-  const now = Date.now();
+  // Acceso anticipado (Outspace Club, niveles Órbita y Galaxia): el drop se puede comprar antes.
+  const now = Date.now() + earlyAccessHours * 3_600_000;
   return rows.map(({ status, dropAt, ...r }) => ({
     ...r,
     image: r.image ?? "",
@@ -126,12 +128,21 @@ async function loadCoupon(code: string | null | undefined): Promise<CouponInfo |
 }
 
 /** Cotiza un carrito con datos frescos. Es el ÚNICO lugar donde se calculan totales. */
-export async function quoteCart(input: CartInput): Promise<PricedCart> {
+/**
+ * opts.multiplier: multiplicador de puntos del socio (nivel x cumpleaños) para la vista previa.
+ * opts.earlyAccessHours: horas de acceso anticipado a los drops según su nivel.
+ */
+export async function quoteCart(
+  input: CartInput,
+  opts: { multiplier?: number; earlyAccessHours?: number } = {},
+): Promise<PricedCart> {
   const ids = [...new Set(input.lines.map((l) => l.variantId))];
-  const requested = ids.length ? await loadVariants({ variantIds: ids }) : [];
+  const requested = ids.length
+    ? await loadVariants({ variantIds: ids }, opts.earlyAccessHours)
+    : [];
   const productIds = [...new Set(requested.map((v) => v.productId))];
   const [siblings, coupon, sampleOptions] = await Promise.all([
-    productIds.length ? loadVariants({ productIds }) : Promise.resolve([]),
+    productIds.length ? loadVariants({ productIds }, opts.earlyAccessHours) : Promise.resolve([]),
     loadCoupon(input.couponCode),
     loadSampleOptions(),
   ]);
@@ -143,7 +154,7 @@ export async function quoteCart(input: CartInput): Promise<PricedCart> {
       coupon,
       sampleOptions,
       now: new Date(),
-      settings: cartSettings(),
+      settings: { ...cartSettings(), tierMultiplier: opts.multiplier ?? 1 },
     },
   );
 }
@@ -213,7 +224,7 @@ export async function mergeIntoAccount(userId: string, guest: CartInput): Promis
     couponCode: guest.couponCode || account?.couponCode || null,
     sampleVariantId: guest.sampleVariantId || account?.sampleVariantId || null,
   };
-  const priced = await quoteCart(merged);
+  const priced = await quoteCart(merged, await cartOptionsFor(userId));
   await saveAccountCart(userId, priced.normalized);
   return priced;
 }

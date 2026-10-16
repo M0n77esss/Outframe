@@ -20,6 +20,7 @@ import {
   updateProfile,
 } from "@/lib/account/server";
 import { requireUser } from "@/lib/auth/guard";
+import { awardSignupBonus } from "@/lib/loyalty/server";
 import { demoAuthEnabled, endSession } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/email/send";
 import { markDelivered, markShipped } from "@/lib/orders/server";
@@ -74,6 +75,8 @@ export async function completeOnboardingAction(input: unknown): Promise<ActionRe
       await userAgent(),
     );
     if (user.email) await claimGuestOrders(user.id, user.email);
+    // Outspace Club: tarjeta de socio y 100 puntos de bienvenida (una sola vez).
+    await awardSignupBonus(user.id);
     if (firstTime && user.email) {
       const sent = await sendEmail(
         user.email,
