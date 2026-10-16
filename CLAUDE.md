@@ -19,8 +19,9 @@ Referencia viva: `/design-system`.
   Google, pegar `supabase/plantillas/acceso.html` (código de 6 dígitos) y las Redirect URLs.
 - Fase 4 (checkout y pagos) — aprobada con el simulador. Pendiente: probar el sandbox real de Wompi
   (llaves de prueba + URL pública del webhook) al desplegar en Vercel (Fase 8).
-- Fase 5 (Outspace Club) — hecha, pendiente de aprobación.
-- Siguiente: Fase 6 (admin).
+- Fase 5 (Outspace Club) — aprobada.
+- Fase 6 (admin) — hecha, pendiente de aprobación.
+- Siguiente: Fase 7.
 
 ## Carrito (Fase 2)
 
@@ -104,6 +105,32 @@ Referencia viva: `/design-system`.
   10.000 puntos de prueba" (ajuste registrado). El bono de reseña con foto existe en el servidor
   (`awardReviewPhotoBonus`) pero aún no hay módulo de reseñas.
 
+## Admin (Fase 6)
+
+- `/admin` (layout noindex, barra lateral negra). Acceso: `requireAdmin()` / `assertAdmin()`
+  (`lib/admin/guard.ts`): fila en `staff`, o correo en `ADMIN_EMAILS` (se crea la fila al entrar), o
+  con `DEMO_AUTH=true` un cliente de prueba cuya clave empieza por "admin" (`/api/sesion?usuario=admin-…`).
+  Sin sesión → `/entrar`; cliente normal → 404. En la BD, `es_admin()` (SECURITY DEFINER) y
+  políticas `<tabla>_admin` en `0011_admin_rls.sql`.
+- Acciones en `app/admin/actions.ts`: TODAS verifican admin, validan con Zod, anotan en
+  `admin_audit` (`lib/admin/audit.ts`) y refrescan la tienda con `refreshStore`: `updateTag("catalogo")`,
+  `revalidatePath` SOLO de la ficha editada (las creadas desde el admin no se generan al compilar) y dos
+  barridos con `after()` a los 3 y 10 s (una lectura que empezó antes de guardar puede dejar en caché la
+  versión vieja). NUNCA `revalidatePath("/", "layout")`. Lecturas en `lib/admin/data.ts` y `products.ts`.
+- Errores: `app/error.tsx` y `app/global-error.tsx` (`components/layout/error-screen.tsx`) recargan la
+  página UNA vez (sessionStorage, 15 s) si una navegación se corta (React 412 mientras una página se
+  regenera tras invalidar la caché); si vuelve a fallar, muestran "Reintentar".
+- Productos: esquema `lib/admin/product-schema.ts` (publicar exige foto; SKU únicos). Fotos con
+  `lib/storage`: sharp → WebP 1600 px; Supabase Storage (bucket público "productos", se crea solo;
+  requiere `SUPABASE_SERVICE_ROLE_KEY`) o local en `.uploads/` servido por `/api/archivos`
+  (`STORAGE_DRIVER`). Un producto recién creado se encuentra aunque la caché del catálogo aún no lo
+  tenga (`getProduct` vuelve a leer la BD).
+- Pedidos: `adminChangeStatus` (`lib/orders/server.ts`) solo con `canMoveManually` (nunca "pagado" a
+  mano); "enviado" exige transportadora y guía; cancelar/devolver libera stock y ajusta puntos. Orden
+  de despacho imprimible en `/admin/pedidos/[numero]/despacho`. CSV (`;`, BOM) en `/admin/exportar/*`.
+- Ajustes de la tienda en `store_settings` (`lib/store/settings.ts`, tag "tienda"): umbral de envío
+  gratis que usan carrito, checkout, cinta de avisos, ficha y `/envios` (`{envioGratis}` en `pages.ts`).
+
 ## Stack
 
 Next.js 16 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`) · React 19.3 ·
@@ -162,7 +189,7 @@ NO leas archivos con `Get-Content -Raw` para reescribirlos: corrompe las tildes;
 ## Estructura
 
 - `app/(tienda)` tienda pública (incluye `/entrar` y `/cuenta/*`) · `app/auth` vuelta de Supabase ·
-  `app/admin` panel ·
+  `app/admin` panel (resumen, productos, pedidos, clientes, club, cupones, envíos, exportar) ·
   `app/api` rutas API/webhooks · `app/design-system` página interna (noindex).
 - Rutas de la tienda (en español): `/`, `/tienda`, `/hombre`, `/mujer`, `/sneakers`,
   `/perfumes/arabes`, `/perfumes/disenador`, `/buscar`, `/producto/[slug]`, `/autenticidad`,
