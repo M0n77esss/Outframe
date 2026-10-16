@@ -47,7 +47,7 @@ export function LetterHeadline({
               ) : (
                 <span
                   key={ci}
-                  className="inline-block motion-ok:animate-[linea-sube_900ms_var(--ease-out-expo)_both]"
+                  className="inline-block motion-ok:animate-[linea-sube_800ms_var(--ease-out-expo)_both]"
                   style={{ animationDelay: `${delay + i * stagger}ms` } as CSSProperties}
                 >
                   {ch}

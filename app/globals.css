@@ -479,3 +479,48 @@
     scroll-behavior: auto;
   }
 }
+
+/* Esqueletos de carga de marca: bloque niebla con un brillo azul que cruza (solo transform). */
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-tinta-50);
+}
+.tema-oscuro .esqueleto {
+  background: var(--color-tinta-900);
+}
+.motion-ok .esqueleto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--color-niebla) 75%, transparent) 50%,
+    transparent 80%
+  );
+  animation: esqueleto 1.3s var(--ease-in-out-quart) infinite;
+}
+.tema-oscuro.motion-ok .esqueleto::after,
+.motion-ok .tema-oscuro .esqueleto::after {
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--color-azul-profundo) 45%, transparent) 50%,
+    transparent 80%
+  );
+}
+@keyframes esqueleto {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* Botón flotante de WhatsApp: entra desde abajo un momento después de cargar. */
+@keyframes entra-flotante {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+  }
+}

@@ -112,7 +112,7 @@ export function LoyaltyCard(props: LoyaltyCardProps) {
           className={cn(
             "relative aspect-[1.586/1] w-full [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transform-style:preserve-3d]",
             "motion-ok:transition-transform motion-ok:duration-200 motion-ok:ease-out",
-            celebrate && "motion-ok:animate-[club-sube_1400ms_var(--ease-salto)_both]",
+            celebrate && "motion-ok:animate-[club-sube_1200ms_var(--ease-salto)_both]",
           )}
         >
           <div
@@ -298,7 +298,7 @@ function LevelUpBurst({ tierName }: { tierName: string }) {
         <span
           key={i}
           aria-hidden="true"
-          className="absolute aspect-square w-[70%] rounded-full border-2 border-azul-cielo opacity-0 motion-ok:animate-[anillo_1600ms_var(--ease-out-expo)_both]"
+          className="absolute aspect-square w-[70%] rounded-full border-2 border-azul-cielo opacity-0 motion-ok:animate-[anillo_1200ms_var(--ease-out-expo)_both]"
           style={{ animationDelay: `${i * 220}ms` }}
         />
       ))}

@@ -615,10 +615,10 @@ function CartSkeleton() {
     <div className="grid gap-4" aria-busy="true" aria-label="Cargando tu carrito">
       {[0, 1].map((i) => (
         <div key={i} className="grid grid-cols-[5.5rem_1fr] gap-4">
-          <div className="aspect-[4/5] animate-pulse bg-tinta-100 motion-reduce:animate-none" />
+          <div className="esqueleto aspect-[4/5]" />
           <div className="grid content-start gap-2">
-            <div className="h-3 w-1/3 bg-tinta-100" />
-            <div className="h-4 w-2/3 bg-tinta-100" />
+            <div className="esqueleto h-3 w-1/3" />
+            <div className="esqueleto h-4 w-2/3" />
           </div>
         </div>
       ))}

@@ -69,14 +69,14 @@ export function HeroGlobe({ className }: { className?: string }) {
         preload
         sizes="(min-width: 1024px) 45vw, 60vw"
         className={cn(
-          "absolute inset-0 w-full opacity-60 transition-opacity duration-1000",
+          "absolute inset-0 w-full opacity-60 transition-opacity duration-700",
           ready && "opacity-0",
         )}
       />
       {Globe && (
         <div
           className={cn(
-            "absolute inset-[-6%] opacity-0 transition-opacity duration-1000",
+            "absolute inset-[-6%] opacity-0 transition-opacity duration-700",
             ready && "opacity-100",
           )}
         >
