@@ -2,10 +2,11 @@
 
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { coupons, loyaltySettings, shippingRates, storeSettings } from "@/db/schema";
+import { coupons, loyaltySettings, products, shippingRates, storeSettings } from "@/db/schema";
 import { audit } from "@/lib/admin/audit";
 import { assertAdmin, AdminAccessError } from "@/lib/admin/guard";
 import { productSchema, type ProductInput } from "@/lib/admin/product-schema";
@@ -51,12 +52,25 @@ async function origin(): Promise<string> {
 }
 
 /**
- * La tienda ve el cambio al instante: datos cacheados con la etiqueta "catalogo" y, además, las
- * páginas ya generadas (ficha, colecciones, home), que se vuelven a generar en la próxima visita.
+ * La tienda ve el cambio al instante: updateTag caduca los datos con la etiqueta "catalogo" y, con
+ * ellos, las páginas que los usan (ficha, colecciones, home). NO uses revalidatePath("/", "layout"):
+ * marca todo el sitio como viejo a la vez. Si una navegación del cliente se corta mientras una
+ * página se regenera (error 412 de React), app/error.tsx y app/global-error.tsx recargan una vez.
  */
-function refreshStore() {
+function refreshStore(...slugs: string[]) {
   updateTag(CATALOG_TAG);
-  revalidatePath("/", "layout");
+  // Las fichas que no se generaron al compilar (productos creados desde el admin) no se enteran de
+  // la etiqueta: se refresca su ruta exacta (solo esa página, nunca todo el sitio).
+  for (const slug of new Set(slugs)) revalidatePath(`/producto/${slug}`);
+  // Una lectura del catálogo que empezó ANTES de guardar (otra visita en ese momento) puede terminar
+  // DESPUÉS y dejar en caché la versión vieja. Dos barridos tras responder lo corrigen.
+  after(async () => {
+    for (const wait of [3_000, 7_000]) {
+      await new Promise((r) => setTimeout(r, wait));
+      revalidateTag(CATALOG_TAG, { expire: 0 });
+      for (const slug of new Set(slugs)) revalidatePath(`/producto/${slug}`);
+    }
+  });
 }
 
 /* ───────────── Productos ───────────── */
@@ -83,7 +97,18 @@ export async function saveProductAction(
   try {
     const admin = await assertAdmin();
     const data = productSchema.parse(input);
-    const saved = await saveProduct(data, id ? z.uuid().parse(id) : undefined);
+    const productId = id ? z.uuid().parse(id) : undefined;
+    const before = productId
+      ? (
+          await (
+            await getDb()
+          )
+            .select({ slug: products.slug })
+            .from(products)
+            .where(eq(products.id, productId))
+        )[0]
+      : undefined;
+    const saved = await saveProduct(data, productId);
     await audit(admin.id, id ? "editar" : "crear", "producto", saved.id, {
       nombre: data.name,
       estado: data.status,
@@ -91,7 +116,7 @@ export async function saveProductAction(
       variantes: data.variants.length,
       fotos: data.images.length,
     });
-    refreshStore();
+    refreshStore(saved.slug, ...(before ? [before.slug] : []));
     return { ok: true, ...saved };
   } catch (e) {
     return fail(e);
@@ -220,7 +245,6 @@ export async function saveClubSettingsAction(input: unknown): Promise<AdminResul
       despues: next,
     });
     updateTag(CLUB_TAG);
-    revalidatePath("/club");
     return { ok: true };
   } catch (e) {
     return fail(e);
@@ -338,8 +362,7 @@ export async function saveShippingAction(input: unknown): Promise<AdminResult> {
         });
     });
     await audit(admin.id, "editar", "envios", null, data);
-    updateTag(STORE_TAG);
-    revalidatePath("/", "layout"); // la cinta de avisos muestra el umbral
+    updateTag(STORE_TAG); // la cinta de avisos, el carrito y la ficha leen el umbral con esta etiqueta
     return { ok: true };
   } catch (e) {
     return fail(e);

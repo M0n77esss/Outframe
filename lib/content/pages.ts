@@ -66,7 +66,7 @@ export const INFO_PAGES = {
       {
         title: "Costo",
         body: [
-          "El costo se calcula en el checkout según tu ciudad. Envío gratis en compras desde $ 250.000.",
+          "El costo se calcula en el checkout según tu ciudad. Envío gratis en compras desde {envioGratis}.",
         ],
       },
       {
