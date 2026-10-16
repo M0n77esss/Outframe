@@ -41,7 +41,21 @@ type Props = {
   provider: "wompi" | "mercadopago";
 };
 
-type Quote = { shipping: ShippingQuote | null; totalCop: number; productsCop: number };
+type QuotePoints = {
+  available: number;
+  max: number;
+  used: number;
+  discountCop: number;
+  earn: number;
+  pointValueCop: number;
+  tier: { key: string; name: string };
+};
+type Quote = {
+  shipping: ShippingQuote | null;
+  totalCop: number;
+  productsCop: number;
+  points: QuotePoints;
+};
 
 const METHODS = ["Tarjeta", "PSE", "Nequi", "Botón Bancolombia"];
 
@@ -69,6 +83,8 @@ export function CheckoutForm({ signedIn, contact, addresses, provider }: Props) 
     addresses.find((a) => a.isDefault)?.municipalityCode ?? null,
   );
   const [quote, setQuote] = useState<Quote | null>(null);
+  /** Puntos Outspace que el cliente quiere usar (el servidor los ajusta al máximo del 30 %). */
+  const [pointsToUse, setPointsToUse] = useState(0);
   const [serverNotices, setServerNotices] = useState<CartNotice[]>([]);
   const [checked, setChecked] = useState(false);
 
@@ -89,6 +105,7 @@ export function CheckoutForm({ signedIn, contact, addresses, provider }: Props) 
       body: JSON.stringify({
         cart: { lines, couponCode, sampleVariantId },
         municipalityCode: municipality,
+        pointsToUse,
       }),
     })
       .then(
@@ -97,14 +114,20 @@ export function CheckoutForm({ signedIn, contact, addresses, provider }: Props) 
             shipping: ShippingQuote | null;
             totalCop: number;
             priced: { totalCop: number };
+            points: QuotePoints;
           }>,
       )
       .then((q) => {
         if (id === requestId.current)
-          setQuote({ shipping: q.shipping, totalCop: q.totalCop, productsCop: q.priced.totalCop });
+          setQuote({
+            shipping: q.shipping,
+            totalCop: q.totalCop,
+            productsCop: q.priced.totalCop,
+            points: q.points,
+          });
       })
       .catch(() => undefined);
-  }, [checked, priced, lines, couponCode, sampleVariantId, municipality]);
+  }, [checked, priced, lines, couponCode, sampleVariantId, municipality, pointsToUse]);
 
   if (!checked || !priced) {
     return (
@@ -207,12 +230,16 @@ export function CheckoutForm({ signedIn, contact, addresses, provider }: Props) 
           <PaymentStep
             provider={provider}
             total={quote?.totalCop ?? null}
+            points={signedIn ? (quote?.points ?? null) : null}
+            pointsToUse={pointsToUse}
+            onPointsChange={setPointsToUse}
             onPay={async (acceptTerms) => {
               setServerNotices([]);
               const res = await createOrderAction({
                 contact: contactDone!,
                 shipping: shippingDone!,
                 acceptTerms: acceptTerms as true,
+                pointsToUse: quote?.points.used ?? 0,
                 cart: { lines, couponCode, sampleVariantId },
               });
               if (!res.ok) {
@@ -633,10 +660,16 @@ function ShippingStep({
 function PaymentStep({
   provider,
   total,
+  points,
+  pointsToUse,
+  onPointsChange,
   onPay,
 }: {
   provider: "wompi" | "mercadopago";
   total: number | null;
+  points: QuotePoints | null;
+  pointsToUse: number;
+  onPointsChange: (n: number) => void;
   onPay: (acceptTerms: boolean) => Promise<string | null>;
 }) {
   const [accept, setAccept] = useState(false);
@@ -660,6 +693,10 @@ function PaymentStep({
           ))}
         </ul>
       </div>
+
+      {points && points.max > 0 && (
+        <PointsSlider points={points} value={pointsToUse} onChange={onPointsChange} />
+      )}
 
       <div className="grid gap-3 border-t border-linea-suave pt-5 text-sm">
         <Checkbox
@@ -805,6 +842,14 @@ function Summary({ quote }: { quote: Quote | null }) {
             <dd className="font-mono">−{formatCOP(priced.discountCop)}</dd>
           </div>
         )}
+        {quote && quote.points.discountCop > 0 && (
+          <div className="flex justify-between text-acento-texto">
+            <dt>Puntos Outspace ({formatNumber(quote.points.used)})</dt>
+            <dd className="font-mono" data-testid="descuento-puntos">
+              −{formatCOP(quote.points.discountCop)}
+            </dd>
+          </div>
+        )}
         <div className="flex justify-between">
           <dt>Envío</dt>
           <dd className="font-mono" data-testid="envio-checkout">
@@ -824,8 +869,100 @@ function Summary({ quote }: { quote: Quote | null }) {
       </dl>
       <p className="text-sm">
         Con esta compra ganas{" "}
-        <strong className="font-mono">{formatNumber(priced.points)} puntos Outspace</strong>.
+        <strong className="font-mono" data-testid="puntos-a-ganar">
+          {formatNumber(quote?.points.earn ?? priced.points)} puntos Outspace
+        </strong>
+        .
       </p>
     </aside>
+  );
+}
+
+/* ───────────── Canje de puntos ───────────── */
+
+/**
+ * "Usar X puntos = −$ Y": deslizador con relleno degradado (transform) y valor que salta.
+ * El máximo ya viene limitado por el servidor (30 % de los productos y el saldo).
+ */
+function PointsSlider({
+  points,
+  value,
+  onChange,
+}: {
+  points: QuotePoints;
+  value: number;
+  onChange: (n: number) => void;
+}) {
+  const id = useId();
+  const [local, setLocal] = useState(Math.min(value, points.max));
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const shown = Math.min(local, points.max);
+  const ratio = points.max ? shown / points.max : 0;
+  // Pide la cotización al soltar o tras una pausa corta (no en cada píxel).
+  const set = (n: number) => {
+    setLocal(n);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => onChange(n), 180);
+  };
+  return (
+    <div
+      className="grid gap-3 border-2 border-azul-medio bg-niebla/40 p-4"
+      data-testid="canje-puntos"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <label htmlFor={id} className="font-titular text-sm">
+          Usa tus puntos Outspace
+        </label>
+        <span className="font-etiqueta text-texto-suave">
+          Tienes {formatNumber(points.available)} · máx. {formatNumber(points.max)} (30 %)
+        </span>
+      </div>
+      <p className="font-titular text-xl" aria-live="polite" data-testid="valor-canje">
+        Usar{" "}
+        <span
+          key={shown}
+          className="inline-block font-mono motion-ok:animate-[tick_400ms_var(--ease-out-expo)]"
+        >
+          {formatNumber(shown)}
+        </span>{" "}
+        puntos ={" "}
+        <span className="text-acento-texto">−{formatCOP(shown * points.pointValueCop)}</span>
+      </p>
+      <div className="relative h-8">
+        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden bg-tinta-100">
+          <div
+            className="h-full origin-left bg-degradado-horizontal transition-transform duration-150"
+            style={{ transform: `scaleX(${ratio})` }}
+          />
+        </div>
+        <input
+          id={id}
+          type="range"
+          min={0}
+          max={points.max}
+          step={1}
+          value={shown}
+          onChange={(e) => set(Number(e.target.value))}
+          aria-valuetext={`${formatNumber(shown)} puntos, descuento de ${formatCOP(shown * points.pointValueCop)}`}
+          className="relative h-8 w-full cursor-pointer appearance-none bg-transparent accent-azul-medio"
+        />
+      </div>
+      <div className="flex justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => set(0)}
+          className="font-etiqueta underline underline-offset-4"
+        >
+          No usar
+        </button>
+        <button
+          type="button"
+          onClick={() => set(points.max)}
+          className="font-etiqueta underline underline-offset-4"
+        >
+          Usar el máximo
+        </button>
+      </div>
+    </div>
   );
 }
