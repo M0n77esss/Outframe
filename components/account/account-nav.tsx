@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/cuenta", label: "Resumen" },
+  { href: "/cuenta/club", label: "Club" },
   { href: "/cuenta/pedidos", label: "Pedidos" },
   { href: "/cuenta/deseos", label: "Deseos" },
   { href: "/cuenta/direcciones", label: "Direcciones" },

@@ -8,8 +8,9 @@ import { Tag } from "@/components/ui/tag";
 import { formatDate } from "@/lib/account/format";
 import { listAddresses, listOrders, listWishlistIds } from "@/lib/account/server";
 import { requireAccount } from "@/lib/auth/guard";
+import { getClubCard } from "@/lib/loyalty/server";
 import { placeLabel } from "@/lib/geo/colombia";
-import { formatCOP } from "@/lib/money";
+import { formatCOP, formatNumber } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Resumen" };
 
@@ -23,10 +24,11 @@ export default function CuentaPage() {
 
 async function Resumen() {
   const { user } = await requireAccount("/cuenta");
-  const [orders, addresses, wishlist] = await Promise.all([
+  const [orders, addresses, wishlist, club] = await Promise.all([
     listOrders(user.id),
     listAddresses(user.id),
     listWishlistIds(user.id),
+    getClubCard(user.id, user.name),
   ]);
   const last = orders[0];
   const main = addresses.find((a) => a.isDefault);
@@ -113,11 +115,18 @@ async function Resumen() {
             <LogoTexture name="globo-negro" alt="" sizes="12rem" />
           </div>
           <h2 id="club" className="font-etiqueta">
-            [ Outspace Club · muy pronto ]
+            [ Outspace Club · Nivel {club.tier.name} ]
           </h2>
           <p className="max-w-lg font-titular text-xl sm:text-2xl">
-            Cada $ 1.000 que compres te da 1 punto. Tu tarjeta llega en la próxima fase.
+            {formatNumber(club.balance.available)} puntos disponibles
+            {club.balance.pending > 0 && ` · ${formatNumber(club.balance.pending)} pendientes`}
           </p>
+          <Link
+            href="/cuenta/club"
+            className="justify-self-start font-titular text-sm underline decoration-2 underline-offset-[0.3em]"
+          >
+            Ver mi tarjeta →
+          </Link>
         </section>
       </div>
     </div>

@@ -13,13 +13,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.8,
     }));
-  const info = [...Object.values(INFO_PAGES).map((p) => `/${p.slug}`), "/preguntas-frecuentes"].map(
-    (path) => ({
-      url: `${SITE.url}${path}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.4,
-    }),
-  );
+  const info = [
+    ...Object.values(INFO_PAGES).map((p) => `/${p.slug}`),
+    "/preguntas-frecuentes",
+    "/club",
+  ].map((path) => ({
+    url: `${SITE.url}${path}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.4,
+  }));
   const products = catalog.map((p) => ({
     url: `${SITE.url}/producto/${p.slug}`,
     lastModified: p.createdAt,

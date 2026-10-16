@@ -146,6 +146,33 @@
     opacity: 0;
   }
 }
+/* Outspace Club: la tarjeta da una vuelta al subir de nivel y salen anillos. */
+@keyframes club-sube {
+  0% {
+    transform: rotateY(0) scale(1);
+  }
+  45% {
+    transform: rotateY(200deg) scale(1.06);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+  }
+}
+@keyframes anillo {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes barra-crece {
+  from {
+    transform: scaleX(0);
+  }
+}
 @keyframes flota {
   50% {
     transform: translate3d(0, -3%, 0) rotate(-1.5deg);

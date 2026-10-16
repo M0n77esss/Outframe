@@ -8,6 +8,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { OlfactoryPyramid } from "@/components/product/olfactory-pyramid";
 import { OriginalSeal } from "@/components/product/original-seal";
 import { ProductGallery } from "@/components/product/product-gallery";
+import { EarlyAccess } from "@/components/club/early-access";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { productBadge, ProductTile } from "@/components/product/product-tile";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -204,33 +205,43 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
                 </p>
 
                 <div className="mt-8">
-                  {p.badges.upcoming && p.dropAt ? (
-                    <div className="tema-oscuro grid gap-4 p-5">
-                      <p className="font-etiqueta text-acento-texto">
-                        [ Sale el {formatDropDate(p.dropAt)} ]
-                      </p>
-                      <Countdown
-                        target={p.dropAt}
-                        digitClassName="text-[clamp(2rem,8vw,3rem)] text-azul-cielo"
+                  {(() => {
+                    const purchase = (
+                      <ProductPurchase
+                        productId={p.id}
+                        name={p.name}
+                        kind={p.category.kind}
+                        variants={p.variants}
+                        whatsappNumber={SITE.whatsapp ?? null}
+                        productUrl={url}
+                        priceCop={p.priceCop}
                       />
-                      <Link
-                        href="/#newsletter"
-                        className="font-titular text-sm underline underline-offset-4"
-                      >
-                        Avísame cuando salga →
-                      </Link>
-                    </div>
-                  ) : (
-                    <ProductPurchase
-                      productId={p.id}
-                      name={p.name}
-                      kind={p.category.kind}
-                      variants={p.variants}
-                      whatsappNumber={SITE.whatsapp ?? null}
-                      productUrl={url}
-                      priceCop={p.priceCop}
-                    />
-                  )}
+                    );
+                    if (!(p.badges.upcoming && p.dropAt)) return purchase;
+                    return (
+                      <EarlyAccess
+                        dropAt={p.dropAt}
+                        purchase={purchase}
+                        upcoming={
+                          <div className="tema-oscuro grid gap-4 p-5">
+                            <p className="font-etiqueta text-acento-texto">
+                              [ Sale el {formatDropDate(p.dropAt)} ]
+                            </p>
+                            <Countdown
+                              target={p.dropAt}
+                              digitClassName="text-[clamp(2rem,8vw,3rem)] text-azul-cielo"
+                            />
+                            <Link
+                              href="/#newsletter"
+                              className="font-titular text-sm underline underline-offset-4"
+                            >
+                              Avísame cuando salga →
+                            </Link>
+                          </div>
+                        }
+                      />
+                    );
+                  })()}
                 </div>
 
                 <div className="mt-8 grid gap-4 border-t border-linea-suave pt-6">
