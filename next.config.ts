@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./lib/security/headers";
 
 /** Fotos subidas desde el admin a Supabase Storage (bucket público "productos"). */
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -17,6 +18,19 @@ const nextConfig: NextConfig = {
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],
+  },
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({
+          isDev: process.env.NODE_ENV === "development",
+          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          https: (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://"),
+        }),
+      },
+    ];
   },
   turbopack: {
     rules: {
