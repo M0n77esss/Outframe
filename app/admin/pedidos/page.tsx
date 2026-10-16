@@ -12,6 +12,7 @@ import {
 import { formatDateTime, ORDER_STATUS, type OrderStatusKey } from "@/lib/account/format";
 import { listAdminOrders } from "@/lib/admin/data";
 import { requireAdmin } from "@/lib/admin/guard";
+import { adminOrderFiltersSchema } from "@/lib/security/params";
 import { formatCOP, formatNumber } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Pedidos" };
@@ -32,7 +33,15 @@ async function Pedidos({
   await requireAdmin("/admin/pedidos");
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const filters = { status: str("estado"), q: str("q"), from: str("desde"), to: str("hasta") };
+  // Filtros raros (una fecha mal escrita) se ignoran en vez de romper la consulta.
+  const parsed = adminOrderFiltersSchema.safeParse({
+    estado: str("estado"),
+    q: str("q"),
+    desde: str("desde"),
+    hasta: str("hasta"),
+  });
+  const f = parsed.success ? parsed.data : { estado: "", q: "", desde: "", hasta: "" };
+  const filters = { status: f.estado, q: f.q, from: f.desde, to: f.hasta };
   const rows = await listAdminOrders(filters);
   const query = new URLSearchParams(
     Object.entries({

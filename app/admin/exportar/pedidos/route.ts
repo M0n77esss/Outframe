@@ -2,6 +2,7 @@ import { ORDER_STATUS } from "@/lib/account/format";
 import { audit } from "@/lib/admin/audit";
 import { listAdminOrders, toCsv } from "@/lib/admin/data";
 import { assertAdmin } from "@/lib/admin/guard";
+import { adminOrderFiltersSchema, paramsOf } from "@/lib/security/params";
 
 /** Pedidos en CSV (Excel en español: ";" y UTF-8). Respeta los filtros de la lista. */
 export async function GET(request: Request) {
@@ -11,14 +12,10 @@ export async function GET(request: Request) {
   } catch {
     return new Response("No autorizado", { status: 403 });
   }
-  const sp = new URL(request.url).searchParams;
+  const f = adminOrderFiltersSchema.safeParse(paramsOf(request.url));
+  if (!f.success) return new Response("Filtros inválidos", { status: 400 });
   const rows = await listAdminOrders(
-    {
-      status: sp.get("estado") ?? "",
-      q: sp.get("q") ?? "",
-      from: sp.get("desde") ?? "",
-      to: sp.get("hasta") ?? "",
-    },
+    { status: f.data.estado, q: f.data.q, from: f.data.desde, to: f.data.hasta },
     10_000,
   );
   await audit(admin.id, "exportar", "pedidos", null, { filas: rows.length });

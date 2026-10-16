@@ -1,3 +1,4 @@
+import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { copToCents } from "@/lib/money";
 import type { CheckoutOrder, PaymentProvider, PaymentStatus, VerifiedPaymentEvent } from "./types";

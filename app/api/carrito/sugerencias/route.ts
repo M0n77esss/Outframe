@@ -1,5 +1,6 @@
 import { sortProducts } from "@/lib/catalog/filters";
 import { getCatalog } from "@/lib/catalog/queries";
+import { paramsOf, suggestionsSchema } from "@/lib/security/params";
 
 /**
  * GET /api/carrito/sugerencias?productos=id1,id2 → "Completa el look": hasta 3 productos de los
@@ -7,9 +8,9 @@ import { getCatalog } from "@/lib/catalog/queries";
  * Los precios aquí son solo vitrina: al añadir, el carrito se cotiza de nuevo en el servidor.
  */
 export async function GET(request: Request) {
-  const ids = new Set(
-    (new URL(request.url).searchParams.get("productos") ?? "").split(",").filter(Boolean),
-  );
+  const p = suggestionsSchema.safeParse(paramsOf(request.url));
+  if (!p.success) return Response.json({ error: "Datos inválidos." }, { status: 400 });
+  const ids = new Set(p.data.productos);
   const catalog = await getCatalog();
   const inCart = catalog.filter((p) => ids.has(p.id));
   const kinds = new Set(inCart.map((p) => p.category.kind));

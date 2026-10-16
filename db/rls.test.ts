@@ -269,3 +269,30 @@ describe("Admin (Fase 6)", () => {
     await expect(asUser(ADMIN, "update loyalty_ledger set points = 1")).rejects.toThrow();
   });
 });
+
+describe("RLS en todas las tablas (Fase 8)", () => {
+  it("ninguna tabla pública queda sin RLS", async () => {
+    const { rows } = await client.query<{ t: string }>(`
+      select c.relname t from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity`);
+    expect(rows.map((r) => r.t)).toEqual([]);
+  });
+
+  it("los visitantes anónimos solo pueden LEER (y solo lo público)", async () => {
+    const { rows } = await client.query<{ tablename: string; cmd: string }>(`
+      select tablename, cmd from pg_policies where 'anon' = any(roles)`);
+    expect(rows.filter((r) => r.cmd !== "SELECT")).toEqual([]);
+    const readable = new Set(rows.map((r) => r.tablename));
+    for (const privada of [
+      "orders",
+      "profiles",
+      "addresses",
+      "coupons",
+      "loyalty_ledger",
+      "payment_events",
+      "rate_limits",
+      "staff",
+    ])
+      expect(readable.has(privada), privada).toBe(false);
+  });
+});
