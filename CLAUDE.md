@@ -19,7 +19,8 @@ Referencia viva: `/design-system`.
   Google, pegar `supabase/plantillas/acceso.html` (código de 6 dígitos) y las Redirect URLs.
 - Fase 4 (checkout y pagos) — aprobada con el simulador. Pendiente: probar el sandbox real de Wompi
   (llaves de prueba + URL pública del webhook) al desplegar en Vercel (Fase 8).
-- Siguiente: Fase 5 (puntos y Outspace Club).
+- Fase 5 (Outspace Club) — hecha, pendiente de aprobación.
+- Siguiente: Fase 6 (admin).
 
 ## Carrito (Fase 2)
 
@@ -79,6 +80,29 @@ Referencia viva: `/design-system`.
   pago es `/checkout/simulador`, que firma eventos como Wompi y los manda al webhook real.
 - Correos del pedido: `emails/order-update.tsx` (recibido, pagado, enviado con guía, entregado).
 - Los pedidos de invitado con el mismo correo pasan a la cuenta al registrarse (`claimGuestOrders`).
+
+## Outspace Club (Fase 5)
+
+- Reglas PURAS en `lib/loyalty/rules.ts` (ganar, niveles, canje máx. 30 %, libro con lotes FIFO y
+  caducidad) y días hábiles con festivos de Colombia en `business-days.ts`; todo testeado.
+  Valores por defecto en `DEFAULT_LOYALTY_SETTINGS`; los vigentes en la tabla `loyalty_settings`
+  (fila "default", la edita el admin en la Fase 6; la página /club los cachea con tag "club").
+- `loyalty_ledger` es INALTERABLE (trigger en 0009): solo inserciones; el saldo se calcula con
+  `computeBalance`. Únicamente al borrar una cuenta se activa `outspace.permitir_borrado` en esa
+  transacción. `dedupe_key` hace idempotente cada movimiento (`pendiente:<pedido>`, `bono:registro`…).
+- Flujo (`lib/loyalty/server.ts`): canje se descuenta al crear el pedido (`reserveRedemption`, con
+  bloqueo del socio) y se revalida al pagar (`onOrderPaid`, que anota los puntos PENDIENTES);
+  rechazo/vencimiento devuelven el canje; reembolso/devolución anulan (`onOrderReversed`).
+  Tarea diaria `/api/cron/club` (vercel.json): libera pendientes 5 días hábiles después de
+  `orders.delivered_at`, caduca lotes, recalcula niveles y avisa 30 días antes.
+- Niveles: Órbita/Galaxia = envío gratis siempre (`quoteCheckout`) y acceso anticipado a drops
+  (`quoteCart` con `earlyAccessHours`, `EarlyAccess` en la ficha). Galaxia: nota de sorpresa.
+- Tarjeta: `components/club/loyalty-card.tsx` (inclinación con ratón/giroscopio, brillo, reverso,
+  subida de nivel), QR en el servidor (`lib/loyalty/qr.ts`), PNG en `/api/club/tarjeta`. Wallet
+  preparado y desactivado (`lib/loyalty/wallet.ts`). Página pública `/club` con `TierScroller`.
+- Pruebas: con `DEMO_AUTH=true`, `/cuenta/club` tiene "Simular entrega + 5 días hábiles" y "Sumar
+  10.000 puntos de prueba" (ajuste registrado). El bono de reseña con foto existe en el servidor
+  (`awardReviewPhotoBonus`) pero aún no hay módulo de reseñas.
 
 ## Stack
 
