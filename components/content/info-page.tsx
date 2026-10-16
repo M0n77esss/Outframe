@@ -45,6 +45,23 @@ export function InfoPageView({ page, children }: { page: InfoPage; children?: Re
           </div>
         </header>
         <div className="pagina py-seccion">
+          {page.legal && (
+            <div
+              className="mb-10 grid gap-2 border-2 border-linea p-5 shadow-dura-azul sm:max-w-2xl"
+              data-testid="aviso-legal"
+            >
+              <p className="font-etiqueta text-acento-texto">
+                Versión {page.legal.version} · actualizada el {page.legal.updated}
+              </p>
+              {!page.legal.reviewed && (
+                <p className="text-sm">
+                  <strong className="font-titular">Plantilla para revisar.</strong> Este texto es un
+                  modelo: antes de vender, un abogado o contador debe revisarlo y completar los
+                  datos entre corchetes ([RAZÓN SOCIAL], [NIT]…).
+                </p>
+              )}
+            </div>
+          )}
           <ol className="grid gap-3">
             {page.blocks.map((b, i) => (
               <Reveal
