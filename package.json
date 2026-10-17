@@ -27,7 +27,8 @@
     "prepare": "husky",
     "check:secrets": "node scripts/check-secrets.mjs",
     "db:backup": "tsx --env-file-if-exists=.env.local scripts/db-backup.mts",
-    "db:restore": "tsx --env-file-if-exists=.env.local scripts/db-restore.mts"
+    "db:restore": "tsx --env-file-if-exists=.env.local scripts/db-restore.mts",
+    "dev:local": "node scripts/dev-local.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,mjs,mts}": [
