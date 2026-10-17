@@ -1,6 +1,7 @@
 import "server-only";
 import path from "node:path";
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { drizzle as drizzlePostgres, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import * as schema from "./schema";
 
 export type Database = PostgresJsDatabase<typeof schema>;
@@ -14,22 +15,26 @@ export type Database = PostgresJsDatabase<typeof schema>;
  */
 // En globalThis: Next empaqueta este módulo por separado en cada ruta, y así todas comparten una
 // sola conexión (y un solo Postgres embebido) por proceso.
-const globalDb = globalThis as typeof globalThis & { __outspaceDb?: Promise<Database> };
+//
+// OJO con "use cache": una función cacheada no puede esperar una promesa creada fuera de ella
+// (Next la corta: "awaiting a promise created outside it"). Por eso getDb es async (cada llamada
+// devuelve SU promesa) y lo compartido es la conexión ya lista, no una promesa pendiente.
+const globalDb = globalThis as typeof globalThis & {
+  __outspaceDb?: Database;
+  __outspaceDbPending?: Promise<Database>;
+};
 
-export function getDb(): Promise<Database> {
-  globalDb.__outspaceDb ??= process.env.DATABASE_URL
-    ? connectPostgres(process.env.DATABASE_URL)
-    : connectPglite();
-  return globalDb.__outspaceDb;
-}
-
-async function connectPostgres(url: string): Promise<Database> {
-  const [{ drizzle }, { default: postgres }] = await Promise.all([
-    import("drizzle-orm/postgres-js"),
-    import("postgres"),
-  ]);
-  const client = postgres(url, { prepare: false, max: 5 });
-  return drizzle(client, { schema });
+export async function getDb(): Promise<Database> {
+  if (globalDb.__outspaceDb) return globalDb.__outspaceDb;
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    // postgres-js conecta de forma perezosa: crear el cliente es síncrono.
+    globalDb.__outspaceDb = drizzlePostgres(postgres(url, { prepare: false, max: 5 }), { schema });
+    return globalDb.__outspaceDb;
+  }
+  // Postgres embebido: instrumentation.ts lo deja listo al arrancar, antes de la primera petición.
+  globalDb.__outspaceDbPending ??= connectPglite().then((db) => (globalDb.__outspaceDb = db));
+  return await globalDb.__outspaceDbPending;
 }
 
 async function connectPglite(): Promise<Database> {
