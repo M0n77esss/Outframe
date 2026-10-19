@@ -25,7 +25,7 @@ type TagProps = VariantProps<typeof tagVariants> & {
   dot?: boolean;
 };
 
-/** Microetiqueta monoespaciada: "[ NUEVO DROP ]", "[ ÚLTIMAS TALLAS ]", "[ 100 % ORIGINAL ]". */
+/** Microetiqueta monoespaciada: "[ NUEVO DROP ]", "[ ÚLTIMAS TALLAS ]", "[ ENVÍO GRATIS ]". */
 export function Tag({ children, tone, className, dot }: TagProps) {
   const brackets = tone === "corchetes" || tone === "azul" || !tone;
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InfoPageView } from "@/components/content/info-page";
 import { INFO_PAGES } from "@/lib/content/pages";
 
-const page = INFO_PAGES.autenticidad;
+const page = INFO_PAGES.calidad;
 
 export const metadata: Metadata = {
   title: page.title,

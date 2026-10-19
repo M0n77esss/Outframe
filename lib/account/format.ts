@@ -37,7 +37,7 @@ export const ORDER_STATUS: Record<OrderStatusKey, { label: string; hint: string 
     hint: "Recibimos tu pedido. Falta confirmar el pago.",
   },
   pagado: { label: "Pagado", hint: "Pago aprobado. Ya lo estamos alistando." },
-  preparando: { label: "Preparando", hint: "Revisamos que todo sea original y lo empacamos." },
+  preparando: { label: "Preparando", hint: "Revisamos cada producto y lo empacamos." },
   enviado: { label: "En camino", hint: "Va con la transportadora. Usa la guía para seguirlo." },
   entregado: { label: "Entregado", hint: "Llegó a tu puerta. ¡Que lo disfrutes!" },
   cancelado: { label: "Cancelado", hint: "Este pedido se canceló." },

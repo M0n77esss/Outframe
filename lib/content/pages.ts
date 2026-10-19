@@ -23,32 +23,31 @@ export type InfoPage = {
 };
 
 export const INFO_PAGES = {
-  autenticidad: {
-    slug: "autenticidad",
-    title: "Autenticidad",
-    kicker: "Garantía Outspace",
-    headline: ["100 %", "originales."],
-    description: "Cómo garantizamos que todo lo que vendemos en Outspace es original.",
+  calidad: {
+    slug: "calidad",
+    title: "Calidad",
+    kicker: "Revisado uno por uno",
+    headline: ["Calidad", "revisada."],
+    description: "Cómo revisamos cada producto de Outspace antes de enviarlo.",
     intro:
-      "No vendemos réplicas, ni 'AAA', ni 'inspirados en'. Todo lo que ves en Outspace es original y te lo podemos demostrar.",
+      "Antes de que un pedido salga, lo revisamos a mano. Lo que ves en la ficha es lo que te llega.",
     blocks: [
       {
-        title: "De dónde viene",
+        title: "Qué revisamos",
         body: [
-          "Compramos a distribuidores autorizados y tiendas oficiales dentro y fuera de Colombia. Guardamos la factura de compra de cada lote.",
+          "En ropa y sneakers: talla, color, costuras, suela, cierres y empaque. En perfumes: el sello, la caja y que el frasco llegue sin fugas.",
         ],
       },
       {
-        title: "Cómo lo revisamos",
+        title: "La ficha dice lo que recibes",
         body: [
-          "Antes de publicar un producto lo revisamos uno por uno: etiquetas, códigos de estilo, costuras, materiales, empaques y, en perfumes, lote y código de barras.",
-          "Los perfumes llegan sellados de fábrica. Los sneakers, en su caja original con etiquetas.",
+          "Cada ficha describe el producto con sus fotos, materiales o, en perfumes, la concentración y los mililitros. Si tienes dudas antes de comprar, escríbenos por WhatsApp.",
         ],
       },
       {
-        title: "Si no es original, te devolvemos tu dinero",
+        title: "Si algo no está bien",
         body: [
-          "Si alguna vez recibes un producto que no es original, te devolvemos el 100 % de lo que pagaste, incluido el envío. Escríbenos con tu número de pedido y fotos.",
+          "Si te llega con un defecto o no corresponde a lo que compraste, escríbenos con tu número de pedido y fotos: lo cambiamos o te devolvemos el dinero. Además tienes la garantía legal, el derecho de retracto y la reversión del pago (ver Cambios y devoluciones).",
         ],
       },
     ],
@@ -171,7 +170,7 @@ export const INFO_PAGES = {
         title: "Quiénes somos",
         body: [
           "Outspace es una tienda online operada por [RAZÓN SOCIAL], NIT [NIT], con domicilio en [DIRECCIÓN, CIUDAD], Colombia. Correo: hola@outspace.co · WhatsApp: [NÚMERO].",
-          "Somos una tienda multimarca: revendemos productos originales de otras marcas (Nike, Jordan, Adidas, Lattafa y otras). No somos fabricantes ni distribuidores oficiales de esas marcas, salvo que se indique.",
+          "Somos una tienda multimarca de ropa urbana, sneakers y perfumes. No somos fabricantes ni distribuidores oficiales de las marcas que aparecen en la tienda, salvo que se indique. Cada ficha describe el producto tal como es.",
         ],
       },
       {
@@ -206,7 +205,7 @@ export const INFO_PAGES = {
         title: "Retracto, cambios, reversión del pago y garantía",
         body: [
           "Tienes derecho de retracto dentro de los 5 días hábiles siguientes a la entrega (artículo 47 de la Ley 1480 de 2011) y a pedir la reversión del pago en los casos del artículo 51. Todos los productos tienen garantía legal. Cómo hacerlo, en /cambios-y-devoluciones.",
-          "Todos los productos son originales. Si alguno no lo fuera, te devolvemos el 100 % de tu dinero, incluido el envío.",
+          "Si lo que recibes no corresponde a lo que describe la ficha, te lo cambiamos o te devolvemos el dinero, incluido el envío.",
         ],
       },
       {
@@ -323,8 +322,8 @@ export const FAQS: { group: string; items: Faq[] }[] = [
     group: "Productos",
     items: [
       {
-        q: "¿Los productos son originales?",
-        a: "Sí, todos. Compramos a distribuidores autorizados y revisamos cada producto antes de publicarlo. Si alguno no fuera original, te devolvemos el 100 % de tu dinero.",
+        q: "¿Cómo sé qué estoy comprando?",
+        a: "Cada ficha describe el producto con sus fotos, materiales o, en perfumes, la concentración y los mililitros. Lo revisamos a mano antes de enviarlo. Si tienes dudas, escríbenos por WhatsApp antes de comprar.",
       },
       {
         q: "¿Cómo sé cuál es mi talla?",
@@ -332,7 +331,7 @@ export const FAQS: { group: string; items: Faq[] }[] = [
       },
       {
         q: "¿Los perfumes vienen sellados?",
-        a: "Sí, llegan sellados de fábrica con su caja original.",
+        a: "Sí, llegan sellados y en su caja.",
       },
     ],
   },

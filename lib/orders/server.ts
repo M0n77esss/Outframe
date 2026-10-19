@@ -820,7 +820,7 @@ export async function adminChangeStatus(
       .where(eq(orders.id, orderId));
     const defaultNote =
       to === "preparando"
-        ? "Estamos revisando que todo sea original y empacando tu pedido."
+        ? "Estamos revisando cada producto y empacando tu pedido."
         : to === "cancelado"
           ? wasPaid
             ? "Pedido cancelado. El reembolso se hace desde la pasarela de pago."

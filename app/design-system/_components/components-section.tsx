@@ -83,7 +83,7 @@ export function TagsSection() {
           <div className="flex flex-wrap gap-3">
             <Tag>Nuevo drop</Tag>
             <Tag>Últimas tallas</Tag>
-            <Tag tone="azul">100 % original</Tag>
+            <Tag tone="azul">Revisado</Tag>
             <Tag tone="bloque">Más vendido</Tag>
             <Tag tone="invertido">Nuevo</Tag>
             <Tag dot>Envío gratis</Tag>

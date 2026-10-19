@@ -343,7 +343,7 @@ export async function getOrder(userId: string, number: string) {
 const TEST_FLOW: { status: OrderStatus; note: string; hoursAgo: number }[] = [
   { status: "pendiente_pago", note: "Recibimos tu pedido.", hoursAgo: 74 },
   { status: "pagado", note: "Pago aprobado (prueba).", hoursAgo: 73 },
-  { status: "preparando", note: "Revisamos que todo sea original y lo empacamos.", hoursAgo: 50 },
+  { status: "preparando", note: "Revisamos cada producto y lo empacamos.", hoursAgo: 50 },
   { status: "enviado", note: "Salió con la transportadora.", hoursAgo: 26 },
   { status: "entregado", note: "Entregado. ¡Que lo disfrutes!", hoursAgo: 2 },
 ];

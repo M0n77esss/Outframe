@@ -27,7 +27,7 @@ export const SITE = {
   url: publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ""),
   slogan: "Sal de tu espacio.",
   description:
-    "Ropa urbana, sneakers y perfumes 100 % originales. Nike, Jordan, perfumes árabes y de diseñador con envíos a toda Colombia.",
+    "Ropa urbana, sneakers y perfumes árabes y de diseñador, revisados uno por uno y con envíos a toda Colombia.",
   locale: "es_CO",
   whatsapp: publicEnv.NEXT_PUBLIC_WHATSAPP_NUMBER,
   instagram: publicEnv.NEXT_PUBLIC_INSTAGRAM_URL ?? "https://www.instagram.com/",

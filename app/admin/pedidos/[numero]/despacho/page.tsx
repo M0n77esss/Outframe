@@ -82,9 +82,7 @@ async function Despacho({ params }: { params: Promise<{ numero: string }> }) {
       </table>
       <p className="font-titular">Total de unidades: {units}</p>
       {note && <p className="border-2 border-negro p-3 font-semibold">{note}</p>}
-      <p className="text-xs">
-        Revisar autenticidad, etiquetas y sellos antes de empacar. 100 % originales.
-      </p>
+      <p className="text-xs">Revisar talla, estado, etiquetas y sellos antes de empacar.</p>
       <PrintButton />
     </article>
   );

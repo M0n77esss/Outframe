@@ -6,7 +6,7 @@ import { Countdown } from "@/components/motion/countdown";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
 import { OlfactoryPyramid } from "@/components/product/olfactory-pyramid";
-import { OriginalSeal } from "@/components/product/original-seal";
+import { QualitySeal } from "@/components/product/quality-seal";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { EarlyAccess } from "@/components/club/early-access";
 import { ProductPurchase } from "@/components/product/product-purchase";
@@ -36,8 +36,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p) return { title: "Producto no encontrado" };
-  const description =
-    `${p.name} original en Colombia por ${formatCOP(p.priceCop)}. ${p.description}`.slice(0, 160);
+  const description = `${p.name} en Colombia por ${formatCOP(p.priceCop)}. ${p.description}`.slice(
+    0,
+    160,
+  );
   return {
     title: p.name,
     description,
@@ -194,7 +196,7 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
                       {p.name}
                     </h1>
                   </div>
-                  <OriginalSeal className="hidden sm:grid" />
+                  <QualitySeal className="hidden sm:grid" />
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <Price
@@ -255,9 +257,9 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[slug]"
 
                 <div className="mt-8 grid gap-4 border-t border-linea-suave pt-6">
                   <div className="flex items-center gap-4 sm:hidden">
-                    <OriginalSeal className="size-20" />
+                    <QualitySeal className="size-20" />
                     <p className="text-sm text-texto-suave">
-                      Original garantizado: caja, etiquetas y sello de fábrica.
+                      Revisado a mano antes de salir: talla, estado y empaque.
                     </p>
                   </div>
                   <p className="flex items-start gap-3 text-sm">

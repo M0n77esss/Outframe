@@ -9,8 +9,7 @@ import { FAQS } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
-  description:
-    "Respuestas sobre autenticidad, tallas, pagos, envíos y datos personales en Outspace.",
+  description: "Respuestas sobre calidad, tallas, pagos, envíos y datos personales en Outspace.",
   alternates: { canonical: "/preguntas-frecuentes" },
 };
 

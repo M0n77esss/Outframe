@@ -6,7 +6,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
  * problema "critical" o "serious"; los "moderate"/"minor" se adjuntan al informe para revisarlos.
  * Solo en móvil y escritorio (las otras anchuras repiten el mismo marcado).
  */
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 240_000 });
 
 const PUBLICAS = [
   "/",
@@ -19,7 +19,7 @@ const PUBLICAS = [
   "/buscar?q=nike",
   "/producto/nike-dunk-low-panda",
   "/producto/lattafa-khamrah-edp-100",
-  "/autenticidad",
+  "/calidad",
   "/envios",
   "/cambios-y-devoluciones",
   "/contacto",

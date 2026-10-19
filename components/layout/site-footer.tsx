@@ -13,8 +13,8 @@ export function SiteFooter() {
         <div className="lg:col-span-4">
           <Logo variant="figura-nombre" tone="blanco" className="w-36" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-texto-suave">
-            Tienda multimarca en Colombia. Ropa urbana, sneakers y perfumes 100 % originales, con
-            envío a cualquier parte del país.
+            Tienda multimarca en Colombia. Ropa urbana, sneakers y perfumes revisados uno por uno,
+            con envío a cualquier parte del país.
           </p>
           <p className="mt-5 font-etiqueta text-acento-texto">[ Sal de tu espacio. ]</p>
         </div>

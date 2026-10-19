@@ -74,7 +74,7 @@ export function TypeSection() {
             <div className="grid gap-4 border-t border-linea-suave pt-8 sm:grid-cols-2">
               <p className="text-base leading-relaxed">
                 Montserrat para el texto corrido. Frases cortas, tuteo y verbos de movimiento: sal,
-                salta, gira, cruza. Lo que compras llega original y rápido a cualquier parte de
+                salta, gira, cruza. Lo que compras llega revisado y rápido a cualquier parte de
                 Colombia.
               </p>
               <div className="grid content-start gap-3">

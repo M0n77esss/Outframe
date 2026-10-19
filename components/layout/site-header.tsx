@@ -11,7 +11,7 @@ import { NavLinks } from "./nav-links";
 
 const avisos = (freeFromCop: number) => [
   `Envío gratis desde ${formatCOP(freeFromCop)}`,
-  "100 % originales, garantizado",
+  "Revisado uno por uno",
   "Paga con PSE, Nequi o tarjeta",
   "Envíos a toda Colombia",
 ];

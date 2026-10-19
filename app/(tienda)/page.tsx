@@ -16,7 +16,7 @@ import { getBrands, getCatalog } from "@/lib/catalog/queries";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `${SITE.name} · Sneakers, ropa urbana y perfumes originales en Colombia` },
+  title: { absolute: `${SITE.name} · Sneakers, ropa urbana y perfumes en Colombia` },
   description: SITE.description,
   alternates: { canonical: "/" },
 };

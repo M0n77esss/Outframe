@@ -2,15 +2,15 @@ import { IconShield } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /**
- * Sello "Original garantizado": texto en círculo que gira lento alrededor del escudo.
+ * Sello "Revisado uno por uno": texto en círculo que gira lento alrededor del escudo.
  * Con movimiento reducido queda quieto.
  */
-export function OriginalSeal({ className }: { className?: string }) {
+export function QualitySeal({ className }: { className?: string }) {
   return (
     <div
       className={cn("relative grid size-28 shrink-0 place-items-center", className)}
       role="img"
-      aria-label="Original garantizado"
+      aria-label="Revisado uno por uno"
     >
       <svg
         viewBox="0 0 100 100"
@@ -24,7 +24,7 @@ export function OriginalSeal({ className }: { className?: string }) {
           className="fill-current font-mono text-[9.5px] font-bold uppercase"
           letterSpacing="2.6"
         >
-          <textPath href="#sello-circulo">Original garantizado · 100 % ·</textPath>
+          <textPath href="#sello-circulo">Revisado uno por uno · Outspace ·</textPath>
         </text>
       </svg>
       <span className="grid size-12 place-items-center bg-azul-cielo text-negro octagono">

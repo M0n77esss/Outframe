@@ -124,7 +124,7 @@ function FreeShippingBar() {
         className="h-2 overflow-hidden bg-tinta-100"
       >
         <div
-          className="h-full origin-left bg-degradado-horizontal transition-transform duration-700 ease-[var(--ease-out-expo)]"
+          className="h-full origin-left bg-texto transition-transform duration-700 ease-[var(--ease-out-expo)]"
           style={{ transform: `scaleX(${shipping.progress})` }}
         />
       </div>
@@ -507,7 +507,7 @@ function Summary({ variant, onNavigate }: { variant: Variant; onNavigate?: () =>
         </Link>
       )}
       <p className="text-center font-etiqueta text-texto-suave">
-        PSE · Nequi · Tarjeta · 100 % originales
+        PSE · Nequi · Tarjeta · Envíos a toda Colombia
       </p>
     </section>
   );
@@ -591,7 +591,7 @@ function EmptyCart({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="grid place-items-center gap-6 py-10 text-center">
       <div className="w-48 motion-ok:animate-[flota_5s_ease-in-out_infinite]" aria-hidden="true">
-        <LogoTexture name="figura-azul" alt="" sizes="192px" />
+        <LogoTexture name="figura-gris" alt="" sizes="192px" />
       </div>
       <div>
         <p className="font-titular text-titulo">Tu carrito está vacío.</p>

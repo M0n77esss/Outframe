@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
       : [],
   },
   poweredByHeader: false,
+  // La página "Autenticidad" pasó a llamarse "Calidad": los enlaces viejos siguen funcionando.
+  async redirects() {
+    return [{ source: "/autenticidad", destination: "/calidad", permanent: true }];
+  },
   async headers() {
     return [
       {

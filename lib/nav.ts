@@ -10,7 +10,7 @@ export const NAV_PRIMARY = [
 
 export const NAV_HELP = [
   { href: "/club", label: "Outspace Club" },
-  { href: "/autenticidad", label: "Autenticidad" },
+  { href: "/calidad", label: "Calidad" },
   { href: "/envios", label: "Envíos" },
   { href: "/cambios-y-devoluciones", label: "Cambios y devoluciones" },
   { href: "/preguntas-frecuentes", label: "Preguntas frecuentes" },

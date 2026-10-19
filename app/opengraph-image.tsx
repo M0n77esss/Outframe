@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "OUTSPACE · Sal de tu espacio. Ropa urbana, sneakers y perfumes 100 % originales.";
+  "OUTSPACE · Sal de tu espacio. Ropa urbana, sneakers y perfumes con envío a toda Colombia.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,7 +22,7 @@ export default async function OpengraphImage() {
         height: "100%",
         display: "flex",
         background:
-          "linear-gradient(180deg, #005B97 0%, #057CC2 30%, #209DD7 60%, #7EC1E7 85%, #C2DCF2 100%)",
+          "linear-gradient(180deg, #BDBDBD 0%, #D0D0D0 30%, #E0E0E0 60%, #ECECEC 85%, #F6F6F6 100%)",
         color: "#000",
         padding: 64,
         position: "relative",
@@ -37,7 +37,7 @@ export default async function OpengraphImage() {
         }}
       >
         <div style={{ fontFamily: "Space Mono", fontSize: 22, letterSpacing: 2, color: "#fff" }}>
-          [ 100 % ORIGINALES · ENVÍOS A TODA COLOMBIA ]
+          [ REVISADO UNO POR UNO · ENVÍOS A TODA COLOMBIA ]
         </div>
         <div
           style={{

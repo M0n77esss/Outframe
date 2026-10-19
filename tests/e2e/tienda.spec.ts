@@ -104,7 +104,7 @@ test.describe("recorrido de compra", () => {
 
 test.describe("páginas y SEO", () => {
   for (const path of [
-    "/autenticidad",
+    "/calidad",
     "/envios",
     "/cambios-y-devoluciones",
     "/contacto",
@@ -135,7 +135,7 @@ test.describe("capturas fase 1", () => {
     ["producto", "/producto/air-jordan-1-mid-university-blue"],
     ["perfume", "/producto/lattafa-khamrah-edp-100"],
     ["perfumes-arabes", "/perfumes/arabes"],
-    ["autenticidad", "/autenticidad"],
+    ["calidad", "/calidad"],
   ] as const) {
     test(name, async ({ page }, info) => {
       await page.goto(path);
@@ -148,4 +148,10 @@ test.describe("capturas fase 1", () => {
       });
     });
   }
+});
+
+test("/autenticidad redirige a /calidad", async ({ page }) => {
+  const res = await page.goto("/autenticidad");
+  expect(new URL(page.url()).pathname).toBe("/calidad");
+  expect(res?.status()).toBe(200);
 });
