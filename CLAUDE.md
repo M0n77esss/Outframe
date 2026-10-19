@@ -4,7 +4,8 @@
 
 Tienda multimarca colombiana (ropa urbana, sneakers, perfumes árabes y de diseñador; NO marca
 propia). Solo online, envíos a toda Colombia, público 18–30 años en el móvil. Debe transmitir
-"100 % originales" y tener mucha personalidad. Plan completo por fases: `PROMPT-WEB-OUTSPACE.md`
+confianza (calidad revisada uno por uno, envíos, pagos seguros) y mucha personalidad, en blanco,
+negro y grises. **No se dice "100 % originales" ni se promete autenticidad** (decisión de oct. 2026). Plan completo por fases: `PROMPT-WEB-OUTSPACE.md`
 (se trabaja fase por fase y se espera aprobación del usuario al final de cada una).
 
 **Antes de diseñar o tocar UI, lee la skill `.claude/skills/outspace-design/SKILL.md`.**
@@ -175,7 +176,7 @@ Next.js 16 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`) · 
 TypeScript estricto (`noUncheckedIndexedAccess`) · Tailwind CSS v4 (tokens en `app/globals.css`,
 sin tailwind.config) · Radix (`radix-ui`) restilizado · GSAP + ScrollTrigger + SplitText · Motion ·
 Lenis · View Transitions (`<ViewTransition>` de React) · Zod · Drizzle ORM + Postgres (Supabase,
-São Paulo) · React Three Fiber (solo el globo del hero, carga diferida). Próximas fases: React Hook
+São Paulo). El globo del hero es la textura del logo girando con CSS (sin 3D). Próximas fases: React Hook
 Form, Zustand, Resend + React Email, Wompi + Mercado Pago detrás de `PaymentProvider`. Vercel.
 
 ## Base de datos
@@ -200,7 +201,8 @@ antes de usar algo que no conozcas (p. ej. `next/image` usa `preload`, no `prior
 ## Comandos
 
 ```bash
-npm run dev            # desarrollo (http://localhost:3000)
+npm run dev            # desarrollo (http://localhost:3000), con Supabase
+npm run dev:local      # desarrollo SIN Supabase: base en memoria, cliente/admin y pagos de prueba
 npm run build && npm run start -- --port 3100   # producción local
 npm run lint           # ESLint (0 warnings)
 npm run typecheck      # next typegen + tsc
@@ -233,7 +235,7 @@ NO leas archivos con `Get-Content -Raw` para reescribirlos: corrompe las tildes;
   `app/admin` panel (resumen, productos, pedidos, clientes, club, cupones, envíos, exportar) ·
   `app/api` rutas API/webhooks · `app/design-system` página interna (noindex).
 - Rutas de la tienda (en español): `/`, `/tienda`, `/hombre`, `/mujer`, `/sneakers`,
-  `/perfumes/arabes`, `/perfumes/disenador`, `/buscar`, `/producto/[slug]`, `/autenticidad`,
+  `/perfumes/arabes`, `/perfumes/disenador`, `/buscar`, `/producto/[slug]`, `/calidad` (antes `/autenticidad`, redirige),
   `/envios`, `/cambios-y-devoluciones`, `/contacto`, `/preguntas-frecuentes`, `/tratamiento-de-datos`, `/politica-de-cookies`,
   `/carrito`, `/checkout`, `/entrar`, `/cuenta` (pedidos, deseos, direcciones, perfil, privacidad).
   API: `/api/buscar`, `/api/carrito`, `/api/sesion`, `/api/deseos`, `/api/cuenta/datos`.
