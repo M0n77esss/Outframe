@@ -41,10 +41,10 @@ export type OrderEmailProps = {
 const C = {
   negro: "#000000",
   blanco: "#FFFFFF",
-  azul: "#209DD7",
-  profundo: "#005B97",
-  niebla: "#C2DCF2",
-  suave: "#5B6573",
+  azul: "#D9D9D9",
+  profundo: "#000000",
+  niebla: "#EDEDED",
+  suave: "#5F5F5F",
 };
 const titular = {
   fontFamily: "'Archivo Black', 'Arial Black', Arial, sans-serif",
@@ -73,7 +73,7 @@ const COPY: Record<
   pagado: {
     tag: "Pago confirmado",
     title: ["Pago listo.", "Despega."],
-    intro: "Tu pago se aprobó. Revisamos que todo sea original y lo empacamos para enviarlo.",
+    intro: "Tu pago se aprobó. Revisamos cada producto y lo empacamos para enviarlo.",
     preview: "Tu pago se aprobó",
   },
   enviado: {
@@ -102,7 +102,7 @@ export default function OrderUpdateEmail(props: OrderEmailProps) {
       <Body
         style={{
           margin: 0,
-          backgroundColor: "#EEF3F8",
+          backgroundColor: "#F2F2F2",
           fontFamily: "Montserrat, Arial, sans-serif",
           color: C.negro,
         }}
@@ -156,7 +156,7 @@ export default function OrderUpdateEmail(props: OrderEmailProps) {
                 {p.trackingCode}
               </Text>
               {p.carrier && (
-                <Text style={{ fontSize: "13px", color: "#A9B2BB", margin: "6px 0 0" }}>
+                <Text style={{ fontSize: "13px", color: "#ABABAB", margin: "6px 0 0" }}>
                   {p.carrier}
                 </Text>
               )}
@@ -165,7 +165,7 @@ export default function OrderUpdateEmail(props: OrderEmailProps) {
 
           <Section style={{ padding: "16px 32px 0" }}>
             {p.items.map((item, i) => (
-              <Row key={i} style={{ borderBottom: "1px solid #DCE3EA" }}>
+              <Row key={i} style={{ borderBottom: "1px solid #E0E0E0" }}>
                 <Column style={{ width: "64px", padding: "12px 0" }}>
                   {item.image && (
                     <Img
@@ -280,8 +280,8 @@ export default function OrderUpdateEmail(props: OrderEmailProps) {
               href={p.orderUrl}
               style={{
                 ...titular,
-                backgroundColor: C.azul,
-                color: C.negro,
+                backgroundColor: C.negro,
+                color: C.blanco,
                 fontSize: "15px",
                 padding: "18px 28px",
                 textDecoration: "none",
@@ -289,9 +289,9 @@ export default function OrderUpdateEmail(props: OrderEmailProps) {
             >
               Ver mi pedido →
             </Button>
-            <Hr style={{ borderColor: "#DCE3EA", margin: "28px 0 16px" }} />
+            <Hr style={{ borderColor: "#E0E0E0", margin: "28px 0 16px" }} />
             <Text style={{ ...mono, color: C.suave, margin: "0 0 6px" }}>
-              100 % originales · Envíos a toda Colombia
+              Revisado uno por uno · Envíos a toda Colombia
             </Text>
             <Text style={{ fontSize: "12px", lineHeight: "1.6", color: C.suave, margin: 0 }}>
               Tienes derecho de retracto: 5 días hábiles desde que recibes tu pedido (Ley 1480 de

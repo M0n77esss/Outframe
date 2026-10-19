@@ -22,10 +22,10 @@ export type WelcomeEmailProps = { name: string; siteUrl: string };
 const C = {
   negro: "#000000",
   blanco: "#FFFFFF",
-  azul: "#209DD7",
-  profundo: "#005B97",
-  niebla: "#C2DCF2",
-  suave: "#5B6573",
+  azul: "#D9D9D9",
+  profundo: "#000000",
+  niebla: "#EDEDED",
+  suave: "#5F5F5F",
 };
 const titular = {
   fontFamily: "'Archivo Black', 'Arial Black', Arial, sans-serif",
@@ -52,7 +52,7 @@ export default function WelcomeEmail({
       <Body
         style={{
           margin: 0,
-          backgroundColor: "#EEF3F8",
+          backgroundColor: "#F2F2F2",
           fontFamily: "Montserrat, Arial, sans-serif",
           color: C.negro,
         }}
@@ -109,8 +109,8 @@ export default function WelcomeEmail({
               href={`${siteUrl}/tienda?orden=novedad`}
               style={{
                 ...titular,
-                backgroundColor: C.azul,
-                color: C.negro,
+                backgroundColor: C.negro,
+                color: C.blanco,
                 fontSize: "15px",
                 padding: "18px 28px",
                 textDecoration: "none",
@@ -118,9 +118,9 @@ export default function WelcomeEmail({
             >
               Ver lo nuevo →
             </Button>
-            <Hr style={{ borderColor: "#DCE3EA", margin: "32px 0 20px" }} />
+            <Hr style={{ borderColor: "#E0E0E0", margin: "32px 0 20px" }} />
             <Text style={{ ...mono, color: C.suave, margin: "0 0 6px" }}>
-              100 % originales · Envíos a toda Colombia · PSE, Nequi y tarjeta
+              Revisado uno por uno · Envíos a toda Colombia · PSE, Nequi y tarjeta
             </Text>
             <Text style={{ fontSize: "12px", lineHeight: "1.6", color: C.suave, margin: 0 }}>
               Recibes este correo porque creaste una cuenta en OUTSPACE. Puedes cambiar tus permisos

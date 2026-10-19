@@ -952,7 +952,7 @@ function PointsSlider({
       <div className="relative h-8">
         <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden bg-tinta-100">
           <div
-            className="h-full origin-left bg-degradado-horizontal transition-transform duration-150"
+            className="h-full origin-left bg-texto transition-transform duration-150"
             style={{ transform: `scaleX(${ratio})` }}
           />
         </div>

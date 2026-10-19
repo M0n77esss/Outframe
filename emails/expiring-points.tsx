@@ -42,14 +42,14 @@ export default function ExpiringPointsEmail({
       <Body
         style={{
           margin: 0,
-          backgroundColor: "#EEF3F8",
+          backgroundColor: "#F2F2F2",
           fontFamily: "Montserrat, Arial, sans-serif",
         }}
       >
         <Container style={{ maxWidth: "560px", margin: "0 auto", backgroundColor: "#FFFFFF" }}>
           <Section
             style={{
-              background: "linear-gradient(135deg,#005B97 0%,#057CC2 35%,#209DD7 65%,#7EC1E7 100%)",
+              background: "linear-gradient(135deg,#BDBDBD 0%,#D0D0D0 35%,#E0E0E0 65%,#F6F6F6 100%)",
               padding: "32px",
             }}
           >
@@ -94,8 +94,8 @@ export default function ExpiringPointsEmail({
               href={`${siteUrl}/tienda?orden=novedad`}
               style={{
                 ...titular,
-                backgroundColor: "#209DD7",
-                color: "#000000",
+                backgroundColor: "#000000",
+                color: "#FFFFFF",
                 fontSize: "15px",
                 padding: "18px 28px",
                 textDecoration: "none",

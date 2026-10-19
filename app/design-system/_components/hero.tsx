@@ -15,7 +15,7 @@ export function Hero() {
     >
       {/* Grafiti en spray: la figura + nombre en azul, desenfocada (FRZN). */}
       <div className="pointer-events-none absolute top-[4%] -left-[30%] -z-10 w-[160%] -rotate-6 opacity-45 md:-left-[8%] md:w-[100%]">
-        <LogoTexture name="spray-azul" alt="" preload unoptimized className="w-full" />
+        <LogoTexture name="spray-gris" alt="" preload unoptimized className="w-full" />
       </div>
       {/* Globo con retícula detrás, más lento que el scroll. */}
       <Parallax
@@ -53,7 +53,7 @@ export function Hero() {
           {/* La figura salta entre las líneas: "SAL DE TU" queda detrás, "ESPACIO." pasa por delante. */}
           <div className="pointer-events-none absolute top-[14%] right-[-6%] z-10 w-[64%] sm:right-[2%] md:top-[2%] md:w-[46%] motion-ok:animate-[flota_7s_ease-in-out_infinite]">
             <LogoTexture
-              name="figura-blanco-azul"
+              name="figura-blanco-gris"
               alt=""
               preload
               sizes="(min-width: 768px) 46vw, 64vw"
@@ -84,7 +84,7 @@ export function Hero() {
 }
 
 const PROMESAS = [
-  "100 % originales",
+  "Revisado uno por uno",
   "Envíos a toda Colombia",
   "Paga con PSE, Nequi o tarjeta",
   "Sal de tu espacio",

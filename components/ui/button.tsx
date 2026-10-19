@@ -17,9 +17,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** CTA principal: azul cielo con texto negro (6,9:1). Al pasar: se invierte a negro. */
-        primario:
-          "bg-azul-cielo text-negro hover:bg-negro hover:text-blanco dark:hover:bg-blanco dark:hover:text-negro",
+        /** CTA principal: negro con texto blanco (blanco con texto negro en secciones oscuras).
+            Al pasar, gris claro con texto negro. */
+        primario: "bg-texto text-fondo hover:bg-azul-cielo hover:text-negro",
         /** Negro sólido; en secciones oscuras pasa a blanco. */
         solido: "bg-texto text-fondo hover:bg-azul-cielo hover:text-negro",
         /** Contorno de 2 px con sombra dura que aparece al pasar. */

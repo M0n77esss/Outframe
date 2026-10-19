@@ -29,7 +29,7 @@ function frame(
   const tx = W / 2 - 300 * s;
   const ty = H / 2 - 300 * s + opts.dy;
   const shadow = opts.shadow
-    ? `<ellipse cx="${W / 2}" cy="${H / 2 + 270 * s + opts.dy}" rx="${250 * s}" ry="${26 * s}" fill="#0B0E11" opacity=".16" filter="url(#blur)"/>`
+    ? `<ellipse cx="${W / 2}" cy="${H / 2 + 270 * s + opts.dy}" rx="${250 * s}" ry="${26 * s}" fill="#0E0E0E" opacity=".16" filter="url(#blur)"/>`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs><filter id="blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="${14 * s}"/></filter></defs>
@@ -40,13 +40,13 @@ function frame(
 
 const gradientBg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#005B97"/><stop offset=".3" stop-color="#057CC2"/>
-    <stop offset=".6" stop-color="#209DD7"/><stop offset=".85" stop-color="#7EC1E7"/>
-    <stop offset="1" stop-color="#C2DCF2"/></linearGradient></defs>
+    <stop offset="0" stop-color="#2E2E2E"/><stop offset=".3" stop-color="#5F5F5F"/>
+    <stop offset=".6" stop-color="#9A9A9A"/><stop offset=".85" stop-color="#C9C9C9"/>
+    <stop offset="1" stop-color="#EDEDED"/></linearGradient></defs>
   <rect width="100%" height="100%" fill="url(#g)"/></svg>`);
 
 const nieblaBg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-  <rect width="100%" height="100%" fill="#C2DCF2"/></svg>`);
+  <rect width="100%" height="100%" fill="#EDEDED"/></svg>`);
 
 const globe = await sharp(GLOBE).resize({ width: 900 }).ensureAlpha(0.3).png().toBuffer();
 const globeFaint = await sharp(globe)

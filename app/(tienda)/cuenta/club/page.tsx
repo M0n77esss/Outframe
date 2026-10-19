@@ -129,7 +129,7 @@ async function Club() {
                   className="h-3 overflow-hidden bg-tinta-100"
                 >
                   <div
-                    className="h-full origin-left bg-degradado-horizontal motion-ok:animate-[barra-crece_1200ms_var(--ease-out-expo)_both]"
+                    className="h-full origin-left bg-texto motion-ok:animate-[barra-crece_1200ms_var(--ease-out-expo)_both]"
                     style={{ transform: `scaleX(${progress.progress})` }}
                   />
                 </div>

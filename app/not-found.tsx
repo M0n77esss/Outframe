@@ -12,7 +12,7 @@ export default function NotFound() {
         className="pointer-events-none absolute top-1/2 left-1/2 -z-10 w-[min(36rem,80vw)] -translate-x-1/2 -translate-y-1/2 opacity-80 motion-ok:animate-[flota_6s_ease-in-out_infinite]"
         aria-hidden="true"
       >
-        <LogoTexture name="figura-blanco-azul" alt="" sizes="80vw" />
+        <LogoTexture name="figura-blanco-gris" alt="" sizes="80vw" />
       </div>
       <div>
         <p className="font-etiqueta text-acento-texto">[ Error 404 ]</p>

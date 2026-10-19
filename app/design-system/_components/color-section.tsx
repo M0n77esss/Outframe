@@ -31,48 +31,40 @@ const SWATCHES: Swatch[] = [
     contrast: "21:1 con negro",
   },
   {
-    name: "Azul cielo",
-    hex: "#209DD7",
+    name: "Gris claro (acento)",
+    hex: "#D9D9D9",
     token: "azul-cielo",
-    use: "ACENTO PRINCIPAL. CTA con texto negro",
+    use: "ACENTO: palabra destacada sobre negro, hover del CTA, cintas",
     ink: "negro",
-    contrast: "6,9:1 con negro · 3,1:1 con blanco (solo titulares)",
+    contrast: "14:1 con negro · nunca como texto sobre blanco",
   },
   {
-    name: "Azul medio",
-    hex: "#057CC2",
+    name: "Grafito",
+    hex: "#333333",
     token: "azul-medio",
-    use: "Foco, enlaces sobre blanco",
+    use: "Anillo de foco sobre blanco",
     ink: "blanco",
-    contrast: "4,5:1 con blanco",
+    contrast: "12,6:1 con blanco",
   },
   {
-    name: "Azul profundo",
-    hex: "#005B97",
-    token: "azul-profundo",
-    use: "Texto azul pequeño sobre blanco",
-    ink: "blanco",
-    contrast: "7,1:1 con blanco",
-  },
-  {
-    name: "Celeste",
-    hex: "#7EC1E7",
+    name: "Gris medio",
+    hex: "#A6A6A6",
     token: "celeste",
-    use: "Detalles, degradado, estados",
+    use: "Detalles y estados",
     ink: "negro",
-    contrast: "11:1 con negro",
+    contrast: "8,9:1 con negro",
   },
   {
-    name: "Azul niebla",
-    hex: "#C2DCF2",
+    name: "Gris niebla",
+    hex: "#EDEDED",
     token: "niebla",
     use: "Paneles de producto (FRZN)",
     ink: "negro",
-    contrast: "15:1 con negro",
+    contrast: "18:1 con negro",
   },
 ];
 
-const STOPS = ["#005B97", "#057CC2", "#209DD7", "#7EC1E7", "#C2DCF2"];
+const STOPS = ["#BDBDBD", "#D0D0D0", "#E0E0E0", "#ECECEC", "#F6F6F6"];
 
 export function ColorSection() {
   return (
@@ -83,15 +75,15 @@ export function ColorSection() {
         kicker="Color"
         title={
           <>
-            Blanco y negro. <span className="text-acento-texto">El azul salta.</span>
+            Blanco y negro. <span className="text-acento-texto">Sin más.</span>
           </>
         }
       >
-        Base editorial en blanco y negro con contraste fuerte. El único acento es el azul de marca o
-        su degradado: nada de otros colores de acento.
+        Base editorial en blanco, negro y grises con contraste fuerte. Sin colores de acento: el
+        contraste lo dan el tamaño, el peso y el negro sobre blanco.
       </SectionHeading>
 
-      <ul className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
+      <ul className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {SWATCHES.map((s, i) => (
           <Reveal
             as="li"

@@ -36,7 +36,7 @@ export async function GET() {
         borderRadius: 40,
         overflow: "hidden",
         background:
-          "linear-gradient(135deg, #005B97 0%, #057CC2 32%, #209DD7 62%, #7EC1E7 88%, #C2DCF2 100%)",
+          "linear-gradient(135deg, #BDBDBD 0%, #D0D0D0 30%, #E0E0E0 60%, #ECECEC 85%, #F6F6F6 100%)",
         color: "#000",
       }}
     >

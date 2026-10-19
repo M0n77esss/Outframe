@@ -69,7 +69,7 @@ export function OlfactoryPyramid({ perfume }: { perfume: CatalogPerfume }) {
               <div
                 className="relative px-6 py-5 text-center text-negro"
                 style={{
-                  background: ["#C2DCF2", "#7EC1E7", "#209DD7"][i],
+                  background: ["#EDEDED", "#D0D0D0", "#B0B0B0"][i],
                   clipPath: "polygon(6% 0, 94% 0, 100% 100%, 0 100%)",
                 }}
               >
