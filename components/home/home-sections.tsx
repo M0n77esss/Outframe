@@ -27,13 +27,13 @@ export function HomeHero() {
   return (
     <section aria-labelledby="hero-titulo" className="tema-oscuro relative isolate overflow-hidden">
       <div className="pointer-events-none absolute top-[2%] -left-[30%] -z-10 w-[160%] -rotate-6 opacity-40 md:-left-[8%] md:w-full">
-        <LogoTexture name="spray-azul" alt="" preload unoptimized className="w-full" />
+        <LogoTexture name="spray-gris" alt="" preload unoptimized className="w-full" />
       </div>
       <HeroGlobe className="pointer-events-none absolute top-[16%] -right-[28%] -z-10 w-[105%] md:top-[6%] md:-right-[4%] md:w-[52%]" />
 
       <div className="relative pagina flex min-h-[calc(100svh-6rem)] flex-col justify-between gap-10 pt-8 pb-10 sm:pt-12">
         <div className="flex items-center justify-between gap-4">
-          <Tag dot>100 % originales</Tag>
+          <Tag dot>Envíos a toda Colombia</Tag>
           <IndexCounter current={1} total={7} label="sección" className="hidden sm:flex" />
         </div>
 
@@ -47,22 +47,22 @@ export function HomeHero() {
             ]}
             className="relative z-0 font-titular text-[clamp(3rem,15vw,16rem)] leading-[0.8] tracking-[-0.04em]"
           />
-          {/* La figura salta por delante: las letras pasan por detrás. */}
-          <div className="pointer-events-none absolute top-[-22%] right-[-8%] z-10 w-[66%] sm:right-0 md:top-[-16%] md:w-[46%] motion-ok:animate-[flota_7s_ease-in-out_infinite]">
+          {/* La figura salta en el hueco que deja la línea corta "TU", sin tapar letras. */}
+          <div className="pointer-events-none absolute top-[28%] right-[4%] z-10 w-[30%] sm:top-[30%] sm:right-[4%] sm:w-[36%] md:top-[29%] md:right-[6%] md:w-[33%] lg:w-[30%] motion-ok:animate-[flota_7s_ease-in-out_infinite]">
             <LogoTexture
-              name="figura-blanco-azul"
+              name="figura-blanco-gris"
               alt=""
               preload
               unoptimized
-              className="w-full drop-shadow-[0_30px_60px_rgb(32_157_215/0.35)]"
+              className="w-full drop-shadow-[0_30px_60px_rgb(0_0_0/0.5)]"
             />
           </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-12 md:items-end">
           <p className="max-w-md text-base leading-relaxed text-texto-suave md:col-span-5">
-            Sneakers, ropa urbana y perfumes árabes y de diseñador. Todo original, todo con envío a
-            cualquier rincón de Colombia. Vístete. Perfúmate. Sal.
+            Sneakers, ropa urbana y perfumes árabes y de diseñador. Revisados uno por uno y con
+            envío a cualquier rincón de Colombia. Vístete. Perfúmate. Sal.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:col-span-7 md:justify-end">
             <Button asChild size="lg" arrow>
@@ -265,14 +265,14 @@ export function PerfumesSection({
   return (
     <section
       aria-labelledby="perfumes"
-      className="grano relative isolate overflow-hidden bg-degradado text-negro"
+      className="tema-oscuro grano relative isolate overflow-hidden bg-negro text-blanco"
     >
       <Parallax
         speed={0.2}
-        className="pointer-events-none absolute top-[10%] left-1/2 -z-10 w-[140%] -translate-x-1/2 opacity-50 md:w-[70%]"
+        className="pointer-events-none absolute top-[10%] left-1/2 -z-10 w-[140%] -translate-x-1/2 opacity-30 md:w-[70%]"
       >
         <LogoTexture
-          name="globo-negro"
+          name="globo-linea-blanco"
           alt=""
           sizes="(min-width: 768px) 70vw, 140vw"
           className="w-full"
@@ -289,9 +289,9 @@ export function PerfumesSection({
             Huele a salida.
           </RevealText>
           <div className="md:col-span-5">
-            <p className="max-w-sm text-sm leading-relaxed text-blanco">
-              Árabes con estela que dura todo el día y clásicos de diseñador. Sellados, originales y
-              con la pirámide olfativa a la vista para que elijas bien.
+            <p className="max-w-sm text-sm leading-relaxed text-texto-suave">
+              Árabes con estela que dura todo el día y clásicos de diseñador. Sellados y con la
+              pirámide olfativa a la vista para que elijas bien.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild variant="solido">
@@ -373,7 +373,7 @@ export function Lookbook({ products }: { products: CatalogProduct[] }) {
         {tile(c, "aspect-square md:col-span-3 md:aspect-auto", 0)}
         {tile(d, "aspect-square md:col-span-2 md:aspect-auto", 0)}
         {/* Cierra la rejilla de 2 columnas en móvil. */}
-        <div className="grano relative isolate flex aspect-square flex-col justify-end overflow-hidden bg-degradado p-5 text-blanco md:hidden">
+        <div className="grano relative isolate flex aspect-square flex-col justify-end overflow-hidden bg-degradado p-5 text-negro md:hidden">
           <p className="font-titular text-xl leading-none">Vístete. Perfúmate. Sal.</p>
         </div>
       </div>
@@ -381,15 +381,15 @@ export function Lookbook({ products }: { products: CatalogProduct[] }) {
   );
 }
 
-/* ───────────────────────────── 100 % ORIGINALES ───────────────────────────── */
+/* ───────────────────────────── CONFIANZA ───────────────────────────── */
 
 const promesas = (freeFromCop: number) => [
   {
     icon: IconShield,
-    title: "100 % originales",
-    text: "Cada producto llega con su caja, etiquetas o sello de fábrica. Si no es original, te devolvemos el 100 % de tu dinero.",
-    href: "/autenticidad",
-    cta: "Cómo lo garantizamos",
+    title: "Calidad revisada",
+    text: "Revisamos cada producto a mano antes de enviarlo: talla, estado y empaque. Lo que ves en la ficha es lo que te llega.",
+    href: "/calidad",
+    cta: "Cómo lo revisamos",
   },
   {
     icon: IconTruck,
@@ -410,12 +410,16 @@ const promesas = (freeFromCop: number) => [
 export async function TrustBlock() {
   const { freeShippingFromCop } = await getPublicStoreSettings();
   return (
-    <section aria-labelledby="originales" className="pagina py-seccion">
+    <section aria-labelledby="confianza" className="pagina py-seccion">
       <div className="grid gap-10 md:grid-cols-12">
         <div className="md:col-span-5">
-          <Tag>Sin miedo a comprar</Tag>
-          <RevealText id="originales" as="h2" className="mt-4 font-titular text-display">
-            100 % <span className="text-acento-texto">originales.</span>
+          <Tag>Lo que te prometemos</Tag>
+          <RevealText
+            id="confianza"
+            as="h2"
+            className="mt-4 font-titular text-[clamp(2.5rem,1.2rem+5vw,5.75rem)] leading-[0.88] tracking-[-0.025em]"
+          >
+            Compra sin <span className="text-acento-texto">miedo.</span>
           </RevealText>
         </div>
         <ul className="grid gap-3 md:col-span-7">
@@ -472,7 +476,11 @@ export function NewsletterSection() {
       <div className="pagina grid gap-10 py-seccion md:grid-cols-12 md:items-end">
         <div className="md:col-span-6">
           <Tag tone="azul">Club de salida</Tag>
-          <RevealText id="newsletter-titulo" as="h2" className="mt-4 font-titular text-display">
+          <RevealText
+            id="newsletter-titulo"
+            as="h2"
+            className="mt-4 font-titular text-[clamp(2.5rem,1.2rem+5vw,5.75rem)] leading-[0.88] tracking-[-0.025em]"
+          >
             Entérate primero.
           </RevealText>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-texto-suave">
